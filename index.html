@@ -272,7 +272,9 @@ const dsOH=r=>!r.auto&&(r.out==='OH1'||r.out==='OH2');
 const OW={srv:['ace','kill','fb','tip','blk','oth'],front:['kill','blk','tip','fb','oth'],back:['fb','kill','tip','oth','blk']};
 const OE={srv:['srv','dig','rpass','drop','bh','set','att','blk','com'],front:['pass','att','blk','bh','set','rpass','dig','drop','com'],back:['pass','rpass','dig','drop','bh','set','att','com','blk']};
 function ordW(isSrv,row){return(isSrv?OW.srv:OW[row]||OW.back).map(k=>WIN.find(w=>w[0]===k)).filter(Boolean)}
-function ordE(isSrv,row,serving){return(isSrv?OE.srv:OE[row]||OE.back).filter(k=>k!=='pass'||!serving).map(k=>ERR.find(e=>e[0]===k)).filter(Boolean)}
+function ordE(isSrv,row,serving,setter){let l=(isSrv?OE.srv:OE[row]||OE.back).filter(k=>k!=='pass'||!serving);
+ if(setter){const head=l.filter(k=>k==='pass'||k==='srv');l=[...head,'set','bh',...l.filter(k=>!head.includes(k)&&k!=='set'&&k!=='bh')]}
+ return l.map(k=>ERR.find(e=>e[0]===k)).filter(Boolean)}
 const RL=(rot,sv)=>`${sv?'Serving':'Serve receive'} ${rot}`;
 const dsRule=()=>S.subs.find(r=>r.id==='ds5');
 function syncDs(rot){const r=dsRule();if(r)r.on=rowOf('OH2',rot)==='front'}/* outside subs are DS subs: back row only (Vinnie's rule) */
@@ -489,7 +491,7 @@ function openErr(k){const g=S.game,R=resolve(g.serve?'serve':'recv',g.rot),o=R.o
  if(curSet().win)return toast('This set is over. Start the next set first.');
  errFor={pid:o.pid,role:o.role};const p=P(o.pid),isSrv=g.serve&&R.srv===o;
  $('errT').textContent=`${p?'#'+p.num+' ':''}${p?p.name:'?'}`;
- $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${ordW(isSrv,o.row).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}${o.role==='L'||o.role==='L2'?'':'<button class="btn ebtn subout" data-subout="1">⇄ Sub out</button>'}</div><div class="pcol pl"><h4>Point for them</h4>${ordE(isSrv,o.row,g.serve).map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
+ $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${ordW(isSrv,o.row).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}${o.role==='L'||o.role==='L2'?'':'<button class="btn ebtn subout" data-subout="1">⇄ Sub out</button>'}</div><div class="pcol pl"><h4>Point for them</h4>${ordE(isSrv,o.row,g.serve,k==='S').map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
  $('errDlg').hidden=false;$('errGrid').querySelector('button').focus()}
 function closeErr(){$('errDlg').hidden=true;errFor=null}
 $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='errDlg'||b?.id==='errX')return closeErr();
