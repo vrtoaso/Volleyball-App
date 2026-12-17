@@ -165,6 +165,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .pcol h4{margin:0;font-size:15px;text-align:center;padding:4px;border-radius:6px}
 .pw h4{background:var(--win);color:#fff}.pl h4{background:var(--lose);color:#fff}
 .pw .ebtn{border:2px solid var(--win)}.pl .ebtn{border:2px solid var(--lose)}
+.pl .ebtn.top{grid-column:1/-1;min-height:58px!important;font-size:19px!important;font-weight:800;background:#fdecea}
 .ebtn{min-height:46px!important;font-size:15px!important;padding:4px 6px}
 @media (orientation:landscape){.dbox{width:min(760px,100%)}.egrid{grid-template-columns:1fr 2fr}.pl{grid-template-columns:1fr 1fr}.pcol h4{grid-column:1/-1}.ebtn{min-height:40px!important}.dhead{font-size:17px}}
 .lnote{font-size:14px;color:var(--mute);margin:4px 0 0}
@@ -307,7 +308,8 @@ function svgCourt(kind,rot,big){
  return s+'</svg>'}
 
 /* ---------- game view ---------- */
-const ERR=[['pass','Pass'],['srv','Serve'],['att','Attack'],['bh','Ball handling'],['dig','Dig'],['set','Set'],['blk','Net / block'],['drop','Let it drop'],['com','Communication']];
+/* 'pass' keeps its old key so earlier matches stay right: it always meant serve receive */
+const ERR=[['pass','Serve receive'],['srv','Serve'],['att','Attack'],['rpass','Pass'],['drop','Let it drop'],['dig','Dig'],['bh','Ball handling'],['set','Set'],['blk','Net / block'],['com','Communication']];
 const WIN=[['kill','Kill'],['ace','Ace'],['blk','Block'],['tip','Tip / dump'],['fb','Free / down ball'],['oth','Other']];
 const winName=k=>(WIN.find(e=>e[0]===k)||[,k])[1];
 const errName=k=>(ERR.find(e=>e[0]===k)||[,k])[1];
@@ -426,7 +428,7 @@ function openErr(k){const g=S.game,R=resolve(g.serve?'serve':'recv',g.rot),o=R.o
  if(curSet().win)return toast('This set is over. Start the next set first.');
  errFor={pid:o.pid,role:o.role};const p=P(o.pid),isSrv=g.serve&&R.srv===o;
  $('errT').textContent=`${p?'#'+p.num+' ':''}${p?p.name:'?'}`;
- $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${WIN.filter(([k])=>k!=='ace'||isSrv).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}</div><div class="pcol pl"><h4>Point for them</h4>${ERR.map(([k,n])=>`<button class="btn ebtn" data-err="${k}">${n}</button>`).join('')}</div>`;
+ $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${WIN.filter(([k])=>k!=='ace'||isSrv).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}</div><div class="pcol pl"><h4>Point for them</h4>${ERR.filter(([k])=>(k!=='srv'||isSrv)&&(k!=='pass'||!g.serve)).map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
  $('errDlg').hidden=false;$('errGrid').querySelector('button').focus()}
 function closeErr(){$('errDlg').hidden=true;errFor=null}
 $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='errDlg'||b?.id==='errX')return closeErr();
@@ -563,7 +565,7 @@ function renderSetup(){
   ${dsRule()?.inp&&rowOf('OH2',S.start.rot)==='front'?`<p class="warn">In Rotation ${S.start.rot} spot 5 starts in the front row, so your DS ${esc(pnn(S.roles.OH2))} can't start there. Write ${esc(pnn(dsRule().inp))} on the lineup sheet; the app starts her on court.</p>`:''}</div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.13</p>`;
+ <p class="ver">App version 0.14</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -684,7 +686,7 @@ function summaryPdf(m){
  const by={};m.errs.forEach(e=>{(by[e.p]=by[e.p]||{})[e.k]=(by[e.p][e.k]||0)+1});
  const rows=Object.entries(by).map(([p,c])=>[p,c,Object.values(c).reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]);
  if(rows.length){const c0=110,cw=Math.min(52,(W-2*x0-c0-40)/Math.max(1,types.length));
-  const SH={srv:'Serve',pass:'Pass',dig:'Dig',set:'Set',att:'Attack',blk:'Block',bh:'Handling',drop:'Let drop',com:'Comm.'};const head=[...types.map(([k])=>SH[k]||k),'Total'];
+  const SH={srv:'Serve',pass:'S. rec',rpass:'Pass',dig:'Dig',set:'Set',att:'Attack',blk:'Block',bh:'Handling',drop:'Let drop',com:'Comm.'};const head=[...types.map(([k])=>SH[k]||k),'Total'];
   y+=14;T(0,8,1,[90,107,124]);head.forEach((h,i)=>d.text(h,x0+c0+i*cw+cw/2,y,{align:'center'}));y+=4;
   rows.forEach(([p,c,t])=>{need(16);y+=14;d.setDrawColor(213,220,227);d.line(x0,y+4,W-x0,y+4);T(0,10,0);d.text(name(p),x0,y);
    types.forEach(([k],i)=>{if(c[k])d.text(String(c[k]),x0+c0+i*cw+cw/2,y,{align:'center'})});T(0,10,1);d.text(String(t),x0+c0+types.length*cw+cw/2,y,{align:'center'})});
