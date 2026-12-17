@@ -268,6 +268,11 @@ const P=id=>S.roster.find(p=>p.id===id);
 const pname=id=>P(id)?.name||'—';
 const dsOH=r=>!r.auto&&(r.out==='OH1'||r.out==='OH2');
 /* DS at spot 5: an automatic swap rule. The DS is the OH2 starter; the front-row outside is "in" whenever OH2 is front row. */
+/* popup order by where the tapped player is (fixed per situation, never by counts) */
+const OW={srv:['ace','kill','fb','tip','blk','oth'],front:['kill','blk','tip','fb','oth'],back:['fb','kill','tip','oth','blk']};
+const OE={srv:['srv','dig','rpass','drop','bh','set','att','blk','com'],front:['pass','att','blk','bh','set','rpass','dig','drop','com'],back:['pass','rpass','dig','drop','bh','set','att','com','blk']};
+function ordW(isSrv,row){return(isSrv?OW.srv:OW[row]||OW.back).map(k=>WIN.find(w=>w[0]===k)).filter(Boolean)}
+function ordE(isSrv,row,serving){return(isSrv?OE.srv:OE[row]||OE.back).filter(k=>k!=='pass'||!serving).map(k=>ERR.find(e=>e[0]===k)).filter(Boolean)}
 const RL=(rot,sv)=>`${sv?'Serving':'Serve receive'} ${rot}`;
 const dsRule=()=>S.subs.find(r=>r.id==='ds5');
 function syncDs(rot){const r=dsRule();if(r)r.on=rowOf('OH2',rot)==='front'}/* outside subs are DS subs: back row only (Vinnie's rule) */
@@ -484,7 +489,7 @@ function openErr(k){const g=S.game,R=resolve(g.serve?'serve':'recv',g.rot),o=R.o
  if(curSet().win)return toast('This set is over. Start the next set first.');
  errFor={pid:o.pid,role:o.role};const p=P(o.pid),isSrv=g.serve&&R.srv===o;
  $('errT').textContent=`${p?'#'+p.num+' ':''}${p?p.name:'?'}`;
- $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${WIN.filter(([k])=>k!=='ace'||isSrv).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}${o.role==='L'||o.role==='L2'?'':'<button class="btn ebtn subout" data-subout="1">⇄ Sub out</button>'}</div><div class="pcol pl"><h4>Point for them</h4>${ERR.filter(([k])=>(k!=='srv'||isSrv)&&(k!=='pass'||!g.serve)).map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
+ $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${ordW(isSrv,o.row).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}${o.role==='L'||o.role==='L2'?'':'<button class="btn ebtn subout" data-subout="1">⇄ Sub out</button>'}</div><div class="pcol pl"><h4>Point for them</h4>${ordE(isSrv,o.row,g.serve).map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
  $('errDlg').hidden=false;$('errGrid').querySelector('button').focus()}
 function closeErr(){$('errDlg').hidden=true;errFor=null}
 $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='errDlg'||b?.id==='errX')return closeErr();
@@ -637,7 +642,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.15</p>`;
+ <p class="ver">App version 0.16</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
