@@ -314,14 +314,19 @@ function renderGame(){
   ${S.roles.L2&&P(S.roles.L2)&&!P(S.roles.L2).out?`<div class="lbl">Libero on court</div><div class="chips">${['L','L2'].map(k=>`<button class="chip" data-actl="${k}" aria-pressed="${actL()===k}">${esc(pname(S.roles[k]))}</button>`).join('')}</div>`:''}
   ${active.length?`<div class="lbl">Subs (tap to switch on or off) · <b>${(m.subsLog||[]).filter(x=>x.s===m.set).length} used this set</b></div><div class="chips">${active.map(r=>{const o=Object.values(R.out).find(o=>o.sub===r);return `<button class="chip ${r.on&&!o?'idle':''}" data-sub="${r.id}" aria-pressed="${r.on}">${esc(pname(r.inp))} for ${esc(pname(S.roles[r.out]))} · ${r.when==='always'?'always':r.when}</button>`}).join('')}</div>`:''}`;
 }
-function logSub(inp,outp){const g=S.game,m=M();(m.subsLog=m.subsLog||[]).push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,us:g.us,them:g.them,i:inp,o:outp})}
-function push(){const g=S.game,m=M();g.hist.push(JSON.stringify({g:[g.rot,g.serve,g.us,g.them],sets:m.sets,set:m.set,over:m.over,ne:m.errs.length,nw:(m.wins||[]).length,np:m.pts.length,so:S.subs.map(x=>[x.id,x.on]),nsub:(m.subsLog||[]).length}));if(g.hist.length>400)g.hist.shift()}
+const SROLES=['S1','OH1','M1','S2','OH2','M2','L','L2'];
+function occ(){const o={};SROLES.forEach(k=>{const r=S.subs.find(x=>x.on&&x.out===k&&P(x.inp)&&!P(x.inp).out);o[k]=r?r.inp:(S.roles[k]||'')});return o}
+/* a sub only counts once a rally is played with her on court: compare who is in each spot now with the last rally */
+function commitSubs(){const g=S.game,m=M(),now=occ(),last=m.lastOcc||(m.lastOcc=Object.fromEntries(SROLES.map(k=>[k,S.roles[k]||''])));
+ SROLES.forEach(k=>{if(now[k]&&last[k]&&now[k]!==last[k]&&!(k==='L'||k==='L2'))(m.subsLog=m.subsLog||[]).push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,us:g.us,them:g.them,i:now[k],o:last[k]})});m.lastOcc=now}
+function resetOcc(){M().lastOcc=occ()}
+function push(){const g=S.game,m=M();g.hist.push(JSON.stringify({g:[g.rot,g.serve,g.us,g.them],sets:m.sets,set:m.set,over:m.over,ne:m.errs.length,nw:(m.wins||[]).length,np:m.pts.length,so:S.subs.map(x=>[x.id,x.on]),nsub:(m.subsLog||[]).length,lo:m.lastOcc||null}));if(g.hist.length>400)g.hist.shift()}
 function undo(){const g=S.game,m=M(),h=g.hist.pop();if(!h)return;
  if(typeof h!=='string'){[g.rot,g.serve,g.us,g.them]=h;return}
  const d=JSON.parse(h);[g.rot,g.serve,g.us,g.them]=d.g;m.sets=d.sets;m.set=d.set;m.over=d.over;m.errs.length=Math.min(m.errs.length,d.ne);if(d.nw!=null&&m.wins)m.wins.length=Math.min(m.wins.length,d.nw);m.pts.length=Math.min(m.pts.length,d.np);
- if(d.so)d.so.forEach(([id,on])=>{const r=S.subs.find(x=>x.id===id);if(r)r.on=on});if(d.nsub!=null&&m.subsLog)m.subsLog.length=Math.min(m.subsLog.length,d.nsub)}
+ if(d.so)d.so.forEach(([id,on])=>{const r=S.subs.find(x=>x.id===id);if(r)r.on=on});if(d.nsub!=null&&m.subsLog)m.subsLog.length=Math.min(m.subsLog.length,d.nsub);if('lo' in d){if(d.lo)m.lastOcc=d.lo;else delete m.lastOcc}}
 function step(d){const g=S.game;let i=(g.rot-1)*2+(g.serve?0:1);i=(i+d+12)%12;g.rot=Math.floor(i/2)+1;g.serve=i%2===0}
-function score(won){const g=S.game,m=M();if(curSet().win)return;
+function score(won){const g=S.game,m=M();if(curSet().win)return;commitSubs();
  m.pts.push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,w:won?1:0});
  if(won){g.us++;if(!g.serve){g.rot=g.rot%6+1;g.serve=true}}else{g.them++;if(g.serve)g.serve=false}
  checkSet()}
@@ -346,15 +351,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.v)return show(b.dataset.v);
  if(b.dataset.actl){S.actL=b.dataset.actl;save();renderGame();return}
  if(b.dataset.sub){const r=S.subs.find(x=>x.id===b.dataset.sub),st=S.roles[r.out];push();r.on=!r.on;
-  if(r.on){const prev=S.subs.find(x=>x!==r&&x.on&&x.out===r.out);S.subs.forEach(x=>{if(x!==r&&x.out===r.out)x.on=false});logSub(r.inp,prev?prev.inp:st)}else logSub(st,r.inp);
+  if(r.on)S.subs.forEach(x=>{if(x!==r&&x.out===r.out)x.on=false});
   save();renderGame();return}
- if(b.dataset.done){const r=S.subs.find(x=>x.id===b.dataset.done);push();r.on=false;logSub(S.roles[r.out],r.inp);toast(`Logged: ${pname(S.roles[r.out])} in for ${pname(r.inp)}`);save();renderGame();return}
+ if(b.dataset.done){const r=S.subs.find(x=>x.id===b.dataset.done);push();r.on=false;toast(`${pname(S.roles[r.out])} back in for ${pname(r.inp)}. It counts once the next rally is played.`);save();renderGame();return}
  switch(b.id){
   case'bPrev':push();step(-1);break;case'bNext':push();step(1);break;
   case'bFlip':push();g.serve=!g.serve;break;
   case'bWin':return point(true);case'bLose':return point(false);
   case'bUndo':undo();break;
-  case'bNextSet':{const m=M();push();m.set++;m.sets.push({us:0,them:0,win:null});g.us=0;g.them=0;g.rot=+$('nsRot').value;g.serve=$('nsSrv').value==='1';break}
+  case'bNextSet':{const m=M();push();m.set++;m.sets.push({us:0,them:0,win:null});g.us=0;g.them=0;g.rot=+$('nsRot').value;g.serve=$('nsSrv').value==='1';delete m.lastOcc;break}
   default:return}
  save();renderGame()});
 let tx=null;$('court').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
@@ -461,7 +466,7 @@ function renderSetup(){
   <button class="btn" id="resetAll">Clear the starting lineup</button></div></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.8</p>`;
+ <p class="ver">App version 0.9</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
