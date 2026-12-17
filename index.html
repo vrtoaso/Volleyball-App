@@ -118,6 +118,7 @@ tbody td:nth-child(2){width:76px}
 .result{font-size:26px;font-weight:800;margin-bottom:10px}
 .et th,.et td{border-bottom:1px solid var(--line);white-space:nowrap;padding:6px 8px}
 .et small{color:var(--mute)}
+.et tr.tot td{font-weight:700;border-top:2px solid var(--ink,#1b2a3a);border-bottom:0}
 h3{font-size:17px;margin:14px 0 6px}
 .bar{display:grid;grid-template-columns:minmax(0,11em) 1fr 2.5em;gap:8px;align-items:center;font-size:15px;margin:4px 0}
 .bar i{display:block;height:14px;background:var(--lose);border-radius:4px}
@@ -377,7 +378,8 @@ let viewSet='all';
 function ptable(title,list,KEYS,nm,empty){const name=id=>{const p=P(id);return p?`#${p.num} ${p.name}`:'Removed player'};
  const types=KEYS.filter(([k])=>list.some(e=>e.k===k)),by={};list.forEach(e=>{(by[e.p]=by[e.p]||{})[e.k]=(by[e.p][e.k]||0)+1});
  const rows=Object.entries(by).map(([p,c])=>[p,c,Object.values(c).reduce((a,b)=>a+b,0)]).sort((a,b)=>b[2]-a[2]);
- return `<div class="card"><h2>${title} (${list.length})</h2>${rows.length?`<div class="scroll"><table class="et"><thead><tr><th>Player</th>${types.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(([p,c,t])=>`<tr><td>${esc(name(p))}</td>${types.map(([k])=>`<td>${c[k]||''}</td>`).join('')}<td><b>${t}</b></td></tr>`).join('')}</tbody></table></div>`:`<p>${empty}</p>`}</div>`}
+ return `<div class="card"><h2>${title} (${list.length})</h2>${rows.length?`<div class="scroll"><table class="et"><thead><tr><th>Player</th>${types.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(([p,c,t])=>`<tr><td>${esc(name(p))}</td>${types.map(([k])=>`<td>${c[k]||''}</td>`).join('')}<td><b>${t}</b></td></tr>`).join('')}</tbody>${tfoot(types,list)}</table></div>`:`<p>${empty}</p>`}</div>`}
+function tfoot(types,list){const n=k=>list.filter(e=>e.k===k).length;return`<tfoot><tr class="tot"><td>Team total</td>${types.map(([k])=>`<td>${n(k)}</td>`).join('')}<td><b>${list.length}</b></td></tr></tfoot>`}
 function fset(m){if(viewSet==='all'||!m.sets[+viewSet])return m;const f=x=>x.s===+viewSet;return{...m,errs:m.errs.filter(f),pts:m.pts.filter(f),subsLog:(m.subsLog||[]).filter(f),wins:(m.wins||[]).filter(f)}}
 function subLine(x){return`Set ${x.s+1} · ${x.us}–${x.them} · R${x.r}`}
 function summary(m0,live){const m=fset(m0);
@@ -394,7 +396,7 @@ function summary(m0,live){const m=fset(m0);
  ${m0.sets.length>1?`<div class="chips setf">${[['all','Whole match'],...m0.sets.map((x,i)=>[String(i),`Set ${i+1}${x.us||x.them?' ('+x.us+'–'+x.them+')':''}`])].map(([k,n])=>`<button class="chip" data-vset="${k}" aria-pressed="${viewSet===k}">${n}</button>`).join('')}</div>`:''}
  <div class="opts"><button class="btn big" data-spdf="${m.id}">Share as PDF</button><button class="btn" data-copy="${m.id}">Share as text</button>${live?'':`<button class="btn" data-del="${m.id}">Delete this match</button>`}</div></div>
  ${ptable('Points by player',m.wins||[],WIN,winName,'No points credited yet. Tap a player and pick a green option.')}
- <div class="card"><h2>Errors by player</h2>${rows.length?`<div class="scroll"><table class="et"><thead><tr><th>Player</th>${types.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(([p,c,t])=>`<tr><td>${esc(name(p))}</td>${types.map(([k])=>`<td>${c[k]||''}</td>`).join('')}<td><b>${t}</b></td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h2>Errors by player (${m.errs.length})</h2>${rows.length?`<div class="scroll"><table class="et"><thead><tr><th>Player</th>${types.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(([p,c,t])=>`<tr><td>${esc(name(p))}</td>${types.map(([k])=>`<td>${c[k]||''}</td>`).join('')}<td><b>${t}</b></td></tr>`).join('')}</tbody>${tfoot(types,m.errs)}</table></div>
   <h3>By type</h3>${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="bar"><span>${esc(errName(k))}</span><i style="width:${n/maxT*100}%"></i><b>${n}</b></div>`).join('')}`:'<p>No errors logged yet. Tap a player on the court to log one.</p>'}</div>
  <div class="card"><h2>Points by rotation</h2><p>How often we won the rally in each rotation, serving and receiving (side-out).</p><div class="scroll"><table class="et"><thead><tr><th>Rotation</th><th>Serving won</th><th>Receiving won</th></tr></thead><tbody>${rot.map(([r,a,b,c,d])=>`<tr><td>R${r}</td><td>${a}/${b} <small>${pct(a,b)}</small></td><td>${c}/${d} <small>${pct(c,d)}</small></td></tr>`).join('')}</tbody></table></div></div>
  <div class="card"><h2>Substitutions (${(m.subsLog||[]).length})</h2>${(m.subsLog||[]).length?`<ol class="log">${m.subsLog.map(x=>`<li><span>${subLine(x)}</span> <b>${esc(name(x.i))}</b> in for ${esc(name(x.o))}</li>`).join('')}</ol>`:'<p>No subs yet.</p>'}</div>
@@ -577,7 +579,7 @@ function summaryPdf(m){
  T(0,16,1);d.text(result(m).replace(/–/g,'-'),x0,y);y+=20;
  const sl=m.subsLog||[];T(0,10,0,[90,107,124]);m.sets.forEach((x,i)=>{if(!(x.us||x.them))return;d.text(`Set ${i+1}: ${x.us}-${x.them}   ·   ${m.errs.filter(e=>e.s===i).length} errors   ·   ${sl.filter(e=>e.s===i).length} subs`,x0,y);y+=14});y+=12;
  const wl=m.wins||[];if(wl.length){T(0,13,1);d.text(`Points by player (${wl.length})`,x0,y);const wb={};wl.forEach(e=>{(wb[e.p]=wb[e.p]||{})[e.k]=(wb[e.p][e.k]||0)+1});
-  Object.entries(wb).sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y,0)-Object.values(a[1]).reduce((x,y)=>x+y,0)).forEach(([p,c])=>{need(14);y+=14;T(0,10,0);d.text(name(p),x0,y);d.text(Object.entries(c).map(([k,n])=>`${winName(k)} ${n}`).join(',  '),x0+130,y)});y+=26}
+  Object.entries(wb).sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y,0)-Object.values(a[1]).reduce((x,y)=>x+y,0)).forEach(([p,c])=>{need(14);y+=14;T(0,10,0);d.text(name(p),x0,y);d.text(`${Object.values(c).reduce((a,b)=>a+b,0)} total:  `+Object.entries(c).map(([k,n])=>`${winName(k)} ${n}`).join(',  '),x0+130,y)});y+=26}
  // errors by player
  T(0,13,1);d.text(`Errors by player (${m.errs.length})`,x0,y);y+=8;
  const types=ERR.filter(([k])=>m.errs.some(e=>e.k===k));
@@ -588,6 +590,7 @@ function summaryPdf(m){
   y+=14;T(0,8,1,[90,107,124]);head.forEach((h,i)=>d.text(h,x0+c0+i*cw+cw/2,y,{align:'center'}));y+=4;
   rows.forEach(([p,c,t])=>{need(16);y+=14;d.setDrawColor(213,220,227);d.line(x0,y+4,W-x0,y+4);T(0,10,0);d.text(name(p),x0,y);
    types.forEach(([k],i)=>{if(c[k])d.text(String(c[k]),x0+c0+i*cw+cw/2,y,{align:'center'})});T(0,10,1);d.text(String(t),x0+c0+types.length*cw+cw/2,y,{align:'center'})});
+  need(16);y+=16;T(0,10,1);d.text('Team total',x0,y);types.forEach(([k],i)=>d.text(String(m.errs.filter(e=>e.k===k).length),x0+c0+i*cw+cw/2,y,{align:'center'}));d.text(String(m.errs.length),x0+c0+types.length*cw+cw/2,y,{align:'center'});
   y+=22;need(30);T(0,9,0,[90,107,124]);const kl=d.splitTextToSize('Key: '+types.map(([k,n])=>`${SH[k]} = ${n}`).join(', '),W-2*x0);d.text(kl,x0,y);y+=kl.length*11+16}
  else{y+=16;T(0,10,0);d.text('No errors logged.',x0,y);y+=22}
  // points by rotation
