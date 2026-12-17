@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Rotations">
 <meta name="theme-color" content="#0b1f33">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,25 +19,25 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0b1520);--panel:light-dark(#ffffff,#13212f);--ink:light-dark(#0b1f33,#e8eef4);--mute:light-dark(#5a6b7c,#93a4b5);--line:light-dark(#d5dce3,#253647);--acc:#ffc629;--accInk:#0b1f33;--bar:#0b1f33;--win:#0f9d58;--lose:#d93838}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+html{height:100%;background:var(--bar)}
+body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow Semi Condensed",system-ui,sans-serif;overflow-x:clip}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{height:calc(48px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));background:var(--bar);color:#fff}
+header{flex:none;height:calc(48px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));background:var(--bar);color:#fff}
 header b{font-size:20px;font-weight:800;margin-right:auto;white-space:nowrap}
 header b span{color:var(--acc)}
 nav{display:flex;gap:4px}
 nav button{background:none;border:0;color:#cfd8e2;padding:8px 12px;border-radius:8px;font-weight:700;font-size:16px;min-height:40px}
 nav button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
-main{height:calc(100dvh - 48px - env(safe-area-inset-top));padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{flex:1;min-height:0;background:var(--bg);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 section{display:none;height:100%}
 section.on{display:block}
 /* game */
 #game.on{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;padding:8px 10px;overflow:hidden}
 .side{display:flex;flex-direction:column;gap:8px;justify-content:center;overflow:auto;max-height:100%}
 #gR{justify-content:flex-start}
-.court{height:calc(100dvh - 74px - env(safe-area-inset-top) - env(safe-area-inset-bottom));aspect-ratio:220/234;max-width:calc(100vw - 20px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.court{height:100%;aspect-ratio:220/234;max-width:calc(100vw - 20px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .court svg{width:100%;height:100%;display:block}
 .rot{font-size:15px;color:var(--mute);font-weight:600}
 .rot strong{display:block;font-size:46px;line-height:1;color:var(--ink);font-weight:800}
@@ -59,7 +59,7 @@ section.on{display:block}
 @media (orientation:portrait),(max-width:700px){
  #game.on{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow:auto;align-content:start}
  .side{overflow:visible;max-height:none}
- .court{height:auto;width:100%;max-width:520px;margin:0 auto;order:-1}
+ .court{height:min(50dvh,calc((100vw - 20px)*234/220));width:auto;max-width:100%;margin:0 auto;order:-1}
  #gL{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
  .rot strong{font-size:34px;display:inline;margin-left:4px}
  .turn{display:block}
@@ -67,7 +67,7 @@ section.on{display:block}
 .turn{display:none;font-size:13px;color:var(--mute);text-align:center}
 @media (orientation:landscape){.turn{display:none!important}}
 /* setup + pdf */
-.page{overflow:auto;height:100%;padding:14px}
+.page{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;height:100%;padding:14px}
 .wrap{max-width:1000px;margin:0 auto;display:grid;gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 h2{margin:0 0 10px;font-size:22px;font-weight:800}
@@ -75,6 +75,7 @@ h2 + p{margin:-6px 0 10px;color:var(--mute);font-size:15px}
 table{border-collapse:collapse;width:100%}
 td,th{padding:4px;text-align:left}
 th{font-size:13px;color:var(--mute)}
+input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
 input[type=text],input[type=number],input[type=datetime-local],select{font-size:16px;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);width:100%}
 input.num{width:64px}
 tbody td:nth-child(2){width:76px}
