@@ -415,14 +415,14 @@ function renderSetup(){
   <button class="btn" id="resetAll">Reset lineup to blank</button></div></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 3</p>`;
+ <p class="ver">App version 4</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){S.roles[t.dataset.role]=t.value}
  else if(t.closest('.subrow')){const r=S.subs.find(x=>x.id===t.closest('.subrow').dataset.id);const f=t.dataset.f;r[f]=f==='on'?t.checked:t.value}
  else if(t.dataset.f==='ds'){P(t.closest('tr').dataset.id).ds=t.checked}
  else if(t.dataset.f==='here'){P(t.closest('tr').dataset.id).out=!t.checked}
- else if(t.closest('tr[data-id]')){return}
+ else if(t.closest('tr[data-id]')||t.id==='qaText'){return}
  else if(t.id==='optLsrv')S.lsrv=t.value;
  else if(t.id==='optLsrv2')S.lsrv2=t.value;
  else if(t.id==='bkLoad'){if(t.files[0])restore(t.files[0]);return}
@@ -434,7 +434,9 @@ $('setupWrap').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr[da
 $('setupWrap').addEventListener('focusout',e=>{if(e.target.closest('tr[data-id]'))setTimeout(()=>{if(!$('setupWrap').contains(document.activeElement)||!document.activeElement.closest('tr'))renderSetup()},0)});
 $('setupWrap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='bkSave'){saveFile(backupBlob(),`rotations_backup_${new Date().toLocaleDateString('en-CA')}.json`,'Rotations backup');return}
- else if(b.id==='qaGo'){let n=0;$('qaText').value.split(/\n+/).forEach(l=>{const m=l.trim().match(/^#?(\d{1,3})[\s.,:-]+(.+)$/);if(!m)return;const num=m[1],name=m[2].trim();const ex=S.roster.find(p=>p.num===num);if(ex){ex.name=name}else{S.roster.push({id:'p'+Date.now()+'_'+num,num,name})}n++});toast(n?`Added or updated ${n} players. Now pick the lineup below.`:'No lines like "11 Harmony" found.')}
+ else if(b.id==='qaGo'){let n=0;const PH=['Setter','Outside','Middle','Opposite','Outside 2','Middle 2','Libero'];const ph=S.roster.filter(p=>/^p[1-7]$/.test(p.id)&&PH.includes(p.name)).map(p=>p.id);
+  if($('qaText').value.trim()&&ph.length){S.roster=S.roster.filter(p=>!ph.includes(p.id));for(const k in S.roles)if(ph.includes(S.roles[k]))S.roles[k]='';S.subs=S.subs.filter(r=>!ph.includes(r.inp))}
+  $('qaText').value.split(/\n+/).forEach(l=>{const m=l.trim().match(/^#?(\d{1,3})[\s.,:-]+(.+)$/);if(!m)return;const num=m[1],name=m[2].trim();const ex=S.roster.find(p=>p.num===num);if(ex){ex.name=name}else{S.roster.push({id:'p'+Date.now()+'_'+num,num,name})}n++});toast(n?`Added or updated ${n} players. Now pick the lineup below.`:'No lines like "11 Harmony" found.')}
  else if(b.id==='allHere'){S.roster.forEach(p=>delete p.out)}
  else if(b.id==='addSub'){S.subs.push({id:'s'+Date.now(),out:'S2',inp:S.roster[0]?.id||'',when:'front',on:false})}
  else if(b.dataset.delsub){S.subs=S.subs.filter(r=>r.id!==b.dataset.delsub)}
