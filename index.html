@@ -179,7 +179,7 @@ const GEO={
 const STY={M:['#0f172a','#ffffff'],OP:['#0f172a','#ffffff'],OHf:['#047857','#ffffff'],OHb:['#7c3aed','#ffffff'],L:['#b45309','#fef3c7'],S:['#1d4ed8','#dbeafe']};
 const ARC={OHf:'#047857',S:'#1d4ed8'};
 const FRONT=new Set(['M','OP','OHf']);
-const ROLES=[['S1','1 · Setter','serves first, sets R1–3, opposite R4–6'],['OH1','2 · Outside','front row R1, R5, R6'],['M1','3 · Middle','front row R1, R2, R6'],['S2','4 · Opposite','2nd setter: opposite R1–3, sets R4–6'],['OH2','5 · Outside / DS','front row R2, R3, R4. A DS starting here needs a sub in R2'],['M2','6 · Middle back','front row R3, R4, R5'],['L','Libero 1','replaces whichever middle is in the back row'],['L2','Libero 2','optional. Only one libero is on court at a time']];
+const ROLES=[['S1','1 · Setter','serves first, sets R1–3, opposite R4–6'],['OH1','2 · Outside','front row R1, R5, R6'],['M1','3 · Middle','front row R1, R2, R6'],['S2','4 · Opposite','2nd setter: opposite R1–3, sets R4–6'],['OH2','5 · Outside / DS','front row R2, R3, R4. A DS starting here needs a sub in R2'],['M2','6 · Middle back','front row R3, R4, R5'],['L','Libero 1','not in the starting six. Comes in for whichever middle is in the back row'],['L2','Libero 2','optional. Only one libero on court at a time']];
 const SUBWHEN={front:'when front row',back:'when back row',always:'always'};
 
 /* ---------- state ---------- */
@@ -382,7 +382,8 @@ $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('butt
   S.match=newMatch(m);const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];save();renderMatch();toast(`Saved ${m.opp?'the '+m.opp+' match':'that match'} to Past matches. Enter the next opponent above.`)}});
 
 /* ---------- lineup editor ---------- */
-function opts(sel,blank){return (blank?`<option value="">—</option>`:'')+S.roster.filter(p=>!p.out||p.id===sel).map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>#${esc(p.num)} ${esc(p.name)}${p.out?' (not here)':''}</option>`).join('')}
+const LIB=new Set(['L','L2']);
+function opts(sel,blank,skip){return (blank?`<option value="">—</option>`:'')+S.roster.filter(p=>(!p.out&&!(skip&&skip.has(p.id)))||p.id===sel).map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>#${esc(p.num)} ${esc(p.name)}${p.out?' (not here)':''}</option>`).join('')}
 function renderSetup(){
  const used={};Object.entries(S.roles).forEach(([k,v])=>{if(v)(used[v]=used[v]||[]).push(k)});
  const dup=Object.entries(used).filter(([,v])=>v.length>1).map(([id,v])=>`${pname(id)} is in ${v.join(' and ')}`);
@@ -395,7 +396,7 @@ function renderSetup(){
   <div class="opts"><button class="btn add" id="addP">Add a player</button>${gone.length?'<button class="btn add" id="allHere">Mark everyone here</button>':''}</div></div>`;
  $('setupWrap').innerHTML=rosterCard+`
  <div class="card"><h2>Starting lineup</h2><p>In serving order, the way you write it on paper. The diagrams move everyone through all six rotations from this.</p>
-  <div class="roles">${ROLES.map(([k,t,d])=>`<label><b>${t} <small>${k}</small></b><span>${d}</span><select data-role="${k}">${opts(S.roles[k],true)}</select></label>`).join('')}</div>
+  <div class="roles">${ROLES.map(([k,t,d])=>`<label><b>${t} <small>${k}</small></b><span>${d}</span><select data-role="${k}">${opts(S.roles[k],true,new Set(Object.entries(S.roles).filter(([r])=>r!==k&&(LIB.has(k)||LIB.has(r))).map(([,v])=>v)))}</select></label>`).join('')}</div>
   <div class="opts" style="margin-top:12px">${[['optLsrv','Libero 1 serves for',S.lsrv||'M1'],...(S.roles.L2?[['optLsrv2','Libero 2 serves for',S.lsrv2||'none']]:[])].map(([id,lab,val])=>`<label>${lab}<select id="${id}">${[['M1','3 · Middle (serves R3)'],['M2','6 · Middle back (serves R6)'],['none','Nobody']].map(([v,n])=>`<option value="${v}" ${v===val?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>
   ${S.roles.L2&&S.lsrv2&&S.lsrv2!=='none'&&S.lsrv2===(S.lsrv||'M1')?'<p class="warn">Both liberos are set to serve for the same middle. Libero 1 will serve there.</p>':''}
   <p class="lnote">USAV: a libero may serve in only one spot in the serving order per set, and only one libero is on court at a time. You can change who serves between sets. If you want both liberos to serve, check with the referee first.</p>
@@ -415,10 +416,10 @@ function renderSetup(){
   <button class="btn" id="resetAll">Clear the starting lineup</button></div></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 6</p>`;
+ <p class="ver">App version 7</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
- if(t.dataset.role){S.roles[t.dataset.role]=t.value}
+ if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
  else if(t.closest('.subrow')){const r=S.subs.find(x=>x.id===t.closest('.subrow').dataset.id);const f=t.dataset.f;r[f]=f==='on'?t.checked:t.value}
  else if(t.dataset.f==='ds'){P(t.closest('tr').dataset.id).ds=t.checked}
  else if(t.dataset.f==='here'){P(t.closest('tr').dataset.id).out=!t.checked}
