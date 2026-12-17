@@ -279,7 +279,7 @@ function renderGame(){
   :done?`<div class="ban"><b>Set ${m.set+1} ${c.win==='us'?'won':'lost'} ${c.us}–${c.them}</b>
    <div class="row2"><select id="nsSrv" aria-label="Next set we start"><option value="1">We serve</option><option value="0" ${S.start.serve?'':'selected'}>We receive</option></select>
    <select id="nsRot" aria-label="Next set rotation">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===S.start.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></div>
-   <button class="btn big" id="bNextSet">Start set ${next+1}</button></div>`:'';
+   <button class="btn" data-v="setup">Change lineup first</button><button class="btn big" id="bNextSet">Start set ${next+1}</button></div>`:'';
  $('gR').innerHTML=`<div class="setline">${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}</div>
   <div class="score"><div>${g.us}<small>Us</small></div><div>${g.them}<small>Them</small></div></div>
   ${banner}
@@ -408,14 +408,14 @@ function renderSetup(){
    <label><input type="checkbox" data-f="on" ${r.on?'checked':''}> On</label>
    <button class="x" data-delsub="${r.id}" aria-label="Remove sub">×</button></div>`).join('')}</div>
   <button class="btn add" id="addSub">Add a sub</button></div>
- <div class="card"><h2>Display and start</h2><div class="opts">
+ <div class="card"><h2>Start of the set</h2><p>Which rotation you start in and whether you serve or receive first. If no point has been played yet in this set, the court switches right away. It's also the default each time you start a new set.</p><div class="opts">
   <label>Show in circles<select id="optShow"><option value="both">Name with number badge</option><option value="name">Name only</option><option value="num">Number only</option></select></label>
-  <label>Set starts in<select id="optRot">${[1,2,3,4,5,6].map(n=>`<option ${n===S.start.rot?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Start in<select id="optRot">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===S.start.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></label>
   <label>We start<select id="optSrv"><option value="1">serving</option><option value="0" ${S.start.serve?'':'selected'}>receiving</option></select></label>
-  <button class="btn" id="resetAll">Reset lineup to blank</button></div></div>
+  <button class="btn" id="resetAll">Clear the starting lineup</button></div></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 5</p>`;
+ <p class="ver">App version 6</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){S.roles[t.dataset.role]=t.value}
@@ -427,8 +427,8 @@ $('setupWrap').addEventListener('change',e=>{const t=e.target;
  else if(t.id==='optLsrv2')S.lsrv2=t.value;
  else if(t.id==='bkLoad'){if(t.files[0])restore(t.files[0]);return}
  else if(t.id==='optShow')S.show=t.value;
- else if(t.id==='optRot')S.start.rot=+t.value;
- else if(t.id==='optSrv')S.start.serve=t.value==='1';
+ else if(t.id==='optRot'||t.id==='optSrv'){if(t.id==='optRot')S.start.rot=+t.value;else S.start.serve=t.value==='1';
+  const g=S.game;if(!g.us&&!g.them&&!curSet().win){g.rot=S.start.rot;g.serve=S.start.serve;toast(`Court set to rotation ${g.rot}, ${g.serve?'serving':'receiving'}.`)}}
  save();renderSetup()});
 $('setupWrap').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr[data-id]');if(!tr)return;if(t.type==='checkbox')return;const p=P(tr.dataset.id);p[t.dataset.f]=t.value.trim();save()});
 $('setupWrap').addEventListener('focusout',e=>{if(e.target.closest('tr[data-id]'))setTimeout(()=>{if(!$('setupWrap').contains(document.activeElement)||!document.activeElement.closest('tr'))renderSetup()},0)});
@@ -442,7 +442,7 @@ $('setupWrap').addEventListener('click',e=>{const b=e.target.closest('button');i
  else if(b.dataset.delsub){S.subs=S.subs.filter(r=>r.id!==b.dataset.delsub)}
  else if(b.id==='addP'){S.roster.push({id:'p'+Date.now(),num:'',name:'New player'})}
  else if(b.dataset.delp){const id=b.dataset.delp;if(Object.values(S.roles).includes(id))return toast('Take this player out of the lineup first.');S.roster=S.roster.filter(p=>p.id!==id);S.subs=S.subs.filter(r=>r.inp!==id)}
- else if(b.id==='resetAll'){if(b.dataset.sure){const g=S.game,m=S.match,ms=S.matches;S=fresh();S.game=g;S.match=m;S.matches=ms}else{b.dataset.sure=1;b.textContent='Tap again to reset';return}}
+ else if(b.id==='resetAll'){if(b.dataset.sure){for(const k in S.roles)S.roles[k]='';S.subs.forEach(r=>r.on=false);toast('Starting lineup cleared. Your roster and subs are kept.')}else{b.dataset.sure=1;b.textContent='Tap again to clear the lineup';return}}
  else return;
  save();renderSetup()});
 
