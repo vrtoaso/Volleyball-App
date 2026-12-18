@@ -57,6 +57,11 @@ section.on{display:block}
 .chip.idle[aria-pressed=true]{background:#e11d4855;border-color:#e11d48;color:var(--ink)}
 html.large .side,html.large .dbox,html.large #rtop{zoom:1.15}
 .lbl{font-size:13px;color:var(--mute);font-weight:700}
+.sline{display:none;align-items:center;gap:8px;width:100%}.sline .rs{flex:0 1 auto;max-width:48%}.sline .sc{flex:1;justify-content:center}.sline .u{flex:none}
+.sline .rs{font-size:14px;font-weight:700;color:var(--mute);line-height:1.3}.sline .rs .srv{font-size:15px}
+.sline .sc{display:flex;align-items:baseline;gap:8px;font-size:36px;font-weight:800;line-height:1}
+.sline .sc span{display:flex;flex-direction:column;align-items:center}.sline .sc small{font-size:12px;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}.sline .sc i{font-style:normal;color:var(--mute);font-size:24px}
+.sline .u{justify-self:end;min-width:56px;min-height:50px;font-size:26px;padding:0}
 .pkw{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;width:100%}.pkw .mode{text-align:center;overflow:hidden;text-overflow:ellipsis}#rtop .pkw .mode{font-size:20px;padding:5px 8px}#gL .pkw{grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}#gL .pkw .mode{font-size:16px!important;padding:6px 4px}.pka{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:18px;color:var(--ink);padding:0}
 .who{text-align:center}.who .srv{font-size:17px}
 .lsub{display:grid;grid-template-columns:1fr;gap:12px}.lsub.two{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
@@ -69,13 +74,15 @@ html.large .side,html.large .dbox,html.large #rtop{zoom:1.15}
  .side{overflow:visible;max-height:none}
  .court{height:min(50dvh,calc((100vw - 20px)*234/220));width:auto;max-width:100%;margin:0 auto;order:-1}
  #gL{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;order:2}
- #gR{order:1}
+ #gR{order:1;margin-top:-6px}
  .rot strong{font-size:34px;display:inline;margin-left:4px}
  #gL .rot,#gL .rot+div{display:none}
  #game #rtop{display:flex;order:-2;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
  #rtop .mode{font-size:22px;padding:5px 14px}
  #rtop .rset{font-size:14px;font-weight:700;color:var(--mute)}
  #gR .setline{display:none}
+ #gR .score,#gR .who,#gR .ur{display:none}
+ #game #rtop .sline{display:flex}
  #gL .peekrot{display:block}
  .turn{display:block}
 }
@@ -93,7 +100,7 @@ html.upr #gL .rot,html.upr #gL .rot+div{display:none}
 html.upr #game #rtop{display:flex;order:-2;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 html.upr #rtop .mode{font-size:22px;padding:5px 14px}
 html.upr #rtop .rset{font-size:14px;font-weight:700;color:var(--mute)}
-html.upr #gR .setline{display:none}
+html.upr #gR .setline{display:none}html.upr #gR .score,html.upr #gR .who,html.upr #gR .ur{display:none}html.upr #game #rtop .sline{display:flex}
 html.upr .dbox{width:100%}html.upr .egrid{grid-template-columns:1fr 1fr}html.upr .pl{grid-template-columns:1fr}html.upr .ebtn{min-height:46px!important}
 html.upr .dlg{inset:0}
 /* setup + pdf */
@@ -429,6 +436,9 @@ let peek=0;/* read-only preview: steps away from the live diagram; 0 = live */
 function liveView(){const g=S.game;return[g.rot,g.serve]}
 function peekView(){const g=S.game;let i=(g.rot-1)*2+(g.serve?0:1);i=(i+peek+120)%12;return[Math.floor(i/2)+1,i%2===0]}
 const PKA=(lab)=>`<span class="pkw"><button class="pka" data-peek="-1" aria-label="Preview previous rotation">◀</button>${lab}<button class="pka" data-peek="1" aria-label="Preview next rotation">▶</button></span>`;
+const usLab=()=>((S.cfg?.team||'').trim().slice(0,4)||'Us');
+const oppSug=m=>((m.opp||'').trim().split(/\s+/)[0]||'').slice(0,4);
+const themLab=m=>((m.oppShort||'').trim()||oppSug(m)||'Them');
 function renderGame(){
  const g=S.game,m=M(),[vr,vs]=peek?peekView():liveView(),kind=vs?'serve':'recv',R=resolve(kind,vr),c=curSet(),done=!!c.win,[w,l]=setsWon(m);
  $('court').innerHTML=svgCourt(kind,vr,true);$('court').classList.toggle('peeking',!!peek);
@@ -443,7 +453,7 @@ function renderGame(){
   if(rowOf(r.out,nx)!==r.when)return`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> back in for <b>${esc(pnn(r.inp))}</b></div>`;return''}).join(''));
  const warn=done||m.over?'':(peek?'':inReminders())+sw+(dsw.length&&!peek?`<div class="warn">Sub needed: ${esc(dsw.join(', '))} ${dsw.length>1?'are':'is'} ticked DS on the roster and in the front row this rotation. <span class="hint">Not a DS? Untick DS in Lineup › Team and who's here.</span></div>`:'');
  const who=lsv+(vs&&R.srv?`<div class="srv">Server: <b>${esc(pname(R.srv.pid))}</b></div>`:`<div class="srv">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
- const np=m.pts.filter(x=>x.s===m.set).length;
+ const np=m.pts.filter(x=>x.s===m.set).length;const whoS=vs&&R.srv?`Server: <b>${esc(pname(R.srv.pid))}</b>${vs&&R.out.L.lout?' (libero out)':so?` (libero, for ${esc(pname(so.forPid))})`:''}`:`Setter: <b>${esc(pname(R.out.S.pid))}</b>`;
  $('gL').innerHTML=`<div class="rot">${peek?'Preview':'Live'}</div>
   <div>${PKA(`<span class="mode ${vs?'':'r'}" style="font-size:19px">${RL(vr,vs)}</span>`)}</div>
   <div class="tools">
@@ -462,12 +472,12 @@ function renderGame(){
    <div class="row2"><button class="btn" data-v="setup">Change lineup first</button><button class="btn" id="bSheet">Lineup sheet</button></div><button class="btn big" id="bNextSet">Start set ${next+1}</button></div>`:'';
  const pk=peek?`<div class="peek"><b>Preview: ${RL(vr,vs)} · live is ${RL(g.rot,g.serve)}</b><button class="btn" id="bLive">Back to live game</button></div>`:'';
  const setl=`${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}`;
- $('rtop').innerHTML=`${PKA(`<span class="mode ${vs?'':'r'}">${peek?'Preview: ':''}${RL(vr,vs)}</span>`)}<span class="rset">${setl}</span>`;
+ $('rtop').innerHTML=`${PKA(`<span class="mode ${vs?'':'r'}">${peek?'Preview: ':''}${RL(vr,vs)}</span>`)}<div class="sline"><div class="rs">Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}<div class="srv">${whoS}</div></div><div class="sc"><span>${g.us}<small>${esc(usLab())}</small></span><i>–</i><span>${g.them}<small>${esc(themLab(m))}</small></span></div><button class="btn u" id="bUndoT" aria-label="Undo last point" ${g.hist.length?'':'disabled'}>↶</button></div>`;
  $('gR').innerHTML=`<div class="setline">${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}</div>
-  <div class="score"><div>${g.us}<small>Us</small></div><div>${g.them}<small>Them</small></div></div><div class="who">${who}</div>
+  <div class="score"><div>${g.us}<small>${esc(usLab())}</small></div><div>${g.them}<small>${esc(themLab(m))}</small></div></div><div class="who">${who}</div>
   ${pk}${banner}${tossBar(np,done)}
   <div class="row2"><button class="btn win" id="bWin" ${done?'disabled':''}>Our point</button><button class="btn lose" id="bLose" ${done?'disabled':''}>Their point</button></div>
-  <div class="row2"><button class="btn undo" id="bUndo" ${g.hist.length?'':'disabled'}>↶ Undo</button><button class="btn" data-v="match">Match</button></div>
+  <div class="row2 ur"><button class="btn undo" id="bUndo" ${g.hist.length?'':'disabled'}>↶ Undo</button><button class="btn" data-v="match">Match</button></div>
   ${warn}
   ${(()=>{const lib=S.roles.L2&&P(S.roles.L2)&&!P(S.roles.L2).out?`<div class="lcol"><div class="lbl">Libero</div>${['L','L2'].map(k=>`<button class="chip chip2" data-actl="${k}" aria-pressed="${actL()===k}"><b>${esc(pnn(S.roles[k]))}</b></button>`).join('')}</div>`:'';
    const sb=active.length?`<div class="scol"><div class="lbl">Subs · ${(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length} used this set</div>${active.map(r=>{const o=Object.values(R.out).find(o=>o.sub===r);return `<button class="chip chip2 ${r.on&&!o?'idle':''}" data-sub="${r.id}" aria-pressed="${r.on}"><b>${esc(pnn(r.inp))}</b><small>for ${esc(pnn(r.on&&r.ret?r.ret:S.roles[r.out]))} · ${r.adhoc?'now':r.when==='always'?'always':r.when}</small></button>`}).join('')}<div class="hint">Tap to switch on or off</div></div>`:'';
@@ -615,7 +625,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'bLive':peek=0;renderGame();return;
   case'bLast':return openRally();case'bFix':return openFix();
   case'bWin':return point(true);case'bLose':return point(false);
-  case'bUndo':undo();peek=0;break;
+  case'bUndoT':case'bUndo':undo();peek=0;break;
   case'bSheet':{const pv=$('nsPlan')?.value;withTempPlan(pv,openSheet);$('shBody').dataset.plan=pv||'';return}
   case'bNextSet':{const m=M(),pv=$('nsPlan')?.value;push();if(pv){const h=JSON.parse(g.hist[g.hist.length-1]);h.full=1;g.hist[g.hist.length-1]=JSON.stringify(h)}m.set++;m.sets.push({us:0,them:0,win:null});g.us=0;g.them=0;g.rot=+$('nsRot').value;g.serve=$('nsSrv').value==='1';S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>delete x.ret);if(pv){applyPlan(pv);toast('Loaded '+S.plans.find(x=>x.id===pv).name)}syncDs(g.rot);delete m.lastOcc;break}
   default:return}
@@ -668,6 +678,7 @@ function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
  $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${m.type==='Tournament'||S.day?.rows?.length?dayCard():''}
  <div class="card"><h2>Current match</h2>${(S.day?.rows||[]).some(x=>x.kind==='play')?`<label class="dev">Which match is this?<select id="mPick"><option value="">— pick from today's schedule —</option>${[...S.day.rows].filter(x=>x.kind==='play').sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(x=>`<option value="${x.id}" ${x.mid===m.id?'selected':''}>${esc(fmtT(x.time))} vs ${esc(x.opp||'TBD')}${x.mid&&x.mid!==m.id?' (played)':''}</option>`).join('')}</select></label>`:''}<p>${m.pts.length||m.errs.length?'Saved with this match. When it ends, finish it below to start the next one.':'Fill this in before the first serve. It saves as you type, so just head to the court when ready.'}</p>
   <div class="mf"><label>Opponent<input type="text" id="mOpp" value="${esc(m.opp)}" placeholder="Team name"></label>
+   <label>Opponent on the scoreboard (4 letters)<input type="text" id="mOppS" maxlength="4" value="${esc(m.oppShort||'')}" placeholder="${esc(oppSug(m)||'Them')}"></label>
   <label>Date and time<input type="datetime-local" id="mWhen" value="${esc(m.when)}"></label>
   <label>Event<input type="text" id="mEvent" value="${esc(m.event)}" placeholder="Tournament or gym"></label>
   <label>Type<select id="mType">${MTYPES.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -680,7 +691,7 @@ $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
  if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}
  const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df){const r=S.day.rows.find(x=>x.id===dr.dataset.dr),k=e.target.dataset.df;if(/^plan\d$/.test(k)){r.plans=r.plans||['','',''];r.plans[+k[4]]=e.target.value}else r[k]=e.target.value;if(k==='kind'&&r.kind==='work'){delete r.opp;delete r.plans}save();if(k==='kind')renderMatch();return}
- const m=M(),t=e.target,f={mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}if(f==='event'&&S.day)S.day.event=t.value}
+ const m=M(),t=e.target,f={mOppS:'oppShort',mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}if(f==='event'&&S.day)S.day.event=t.value}
  if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event')renderMatch()});
 $('matchWrap').addEventListener('input',e=>{if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}if(e.target.id==='mOpp'){const lr=linkedRow();if(lr)lr.opp=e.target.value}if(e.target.id==='mEvent'&&S.day)S.day.event=e.target.value;const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df==='opp'){S.day.rows.find(x=>x.id===dr.dataset.dr).opp=e.target.value;save();return}const f={mOpp:'opp',mEvent:'event'}[e.target.id];if(f){M()[f]=e.target.value;save()}});
 $('matchWrap').addEventListener('change',()=>setTimeout(refreshMatchHeads,0));$('matchWrap').addEventListener('input',()=>setTimeout(refreshMatchHeads,0));
@@ -848,13 +859,14 @@ function renderSetup(){
  <div class="card"><h2>Settings</h2>
   <label class="ck"><input type="checkbox" id="cfUp" ${S.cfg?.upright?'checked':''}> Stay upright when I turn the phone sideways</label>
   <label class="ck"><input type="checkbox" id="cfWake" ${S.cfg?.wake?'checked':''}> Keep the screen awake while the app is open</label><p class="hint" id="wakeNote">${'wakeLock' in navigator?'Uses more battery. You can still lock the phone with the side button.':'This phone does not support keeping the screen awake from an app. Use Settings, Display &amp; Brightness, Auto-Lock instead.'}</p>
+  <label>Our team name (score label)<input type="text" id="cfTeam" maxlength="20" value="${esc(S.cfg?.team||'')}" placeholder="e.g. Reef"></label><p class="hint">The score shows the first 4 letters. Blank shows "Us".</p>
   <label>Appearance<select id="cfTheme">${[['auto','Match my phone'],['light','Always light'],['dark','Always dark']].map(([v,n])=>`<option value="${v}" ${(S.cfg?.theme||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <label class="ck"><input type="checkbox" id="cfLarge" ${S.cfg?.large?'checked':''}> Large text (names, popups, reminders)</label>
   <label>Subs allowed per set<select id="cfMax">${[['15','15 (USAV standard)'],['12','12'],['18','18'],['6','6'],['0','No limit']].map(([v,n])=>`<option value="${v}" ${String(S.cfg?.subMax??15)===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.27</p>`;
+ <p class="ver">App version 0.28</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -867,7 +879,8 @@ $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn
  else if(t.id==='cfWake'){S.cfg=S.cfg||{};S.cfg.wake=t.checked;applyWake()}
  else if(t.id==='cfMax'){S.cfg=S.cfg||{};S.cfg.subMax=+t.value}
  else if(t.id==='cfTheme'){S.cfg=S.cfg||{};S.cfg.theme=t.value;applyLook()}
- else if(t.id==='cfLarge'){S.cfg=S.cfg||{};S.cfg.large=t.checked;applyLook()}
+ else if(t.id==='cfTeam'){S.cfg=S.cfg||{};S.cfg.team=t.value.trim()}
+  else if(t.id==='cfLarge'){S.cfg=S.cfg||{};S.cfg.large=t.checked;applyLook()}
  else if(t.dataset.f==='ds'){const p=P(t.closest('tr').dataset.id);p.ds=t.checked;delete p.dsAuto}
  else if(t.dataset.f==='here'){P(t.closest('tr').dataset.id).out=!t.checked}
  else if(t.closest('tr[data-id]')||t.id==='qaText'){return}
