@@ -116,6 +116,9 @@ tbody td:nth-child(2){width:76px}
 #errDlg .pcol{gap:8px}#errDlg .pcol .ebtn{font-size:20px!important;font-weight:700;min-height:54px!important;line-height:1.15;padding:4px 8px}
 #errDlg .pl .ebtn.top{font-size:23px!important;font-weight:800;min-height:62px!important}#errDlg .pcol h4{font-size:18px;padding:6px}#errDlg .pw .ebtn.subout{font-size:21px!important}
 #errT{font-size:26px}
+#gR .toss{border:3px solid #f2b705;border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:light-dark(#fff8e1,#2a2205)}
+.toss .tosst{font-size:20px;font-weight:800}.toss [data-toss]{font-size:21px;font-weight:800;min-height:56px}.toss [data-toss][aria-pressed=true]{background:#f2b705;color:#0b1f33;border-color:#f2b705}
+.toss .tossr{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}.toss .tossr select{font-size:18px;flex:1}
 #game .subw{font-size:20px;line-height:1.3;padding:8px 12px}#game .subw .btn{min-height:50px;font-size:19px}
 .cardh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cardh .ct{font-size:20px;font-weight:800;color:var(--ink)}.cardh .cs{grid-column:1/-1;font-size:15px;color:var(--mute);overflow-wrap:anywhere}
@@ -260,7 +263,7 @@ const GEO={
    arr:[['M',[46,31],[76,28],[101,26]],['OP',[187,68],[195,45],[190,32]],['OHf',[47,134],[32,97],[31,62]]]}]}
 };
 const STY={M:['#0f172a','#ffffff'],OP:['#0f172a','#ffffff'],OHf:['#047857','#ffffff'],OHb:['#7c3aed','#ffffff'],L:['#b45309','#fef3c7'],S:['#1d4ed8','#ffffff']};
-const INK='#0b1f33',fitFs=(txt,cap)=>Math.min(cap,30.5/(Math.max(3,String(txt).length)*.64));
+const INK='#0b1f33',fitFs=(txt,cap)=>Math.min(cap,30.5/(Math.max(3,String(txt).length)*.71));
 const ARC={OHf:'#047857',S:'#1d4ed8'};
 const FRONT=new Set(['M','OP','OHf']);
 const ROLES=[['S1','1 · Setter','serves first, sets R1–3, opposite R4–6'],['OH1','2 · Outside','front row R1, R5, R6'],['M1','3 · Middle','front row R1, R2, R6'],['S2','4 · Opposite','2nd setter: opposite R1–3, sets R4–6'],['OH2','5 · Outside / DS','front row R2, R3, R4. A DS starting here needs a sub in R2'],['M2','6 · Middle back','front row R3, R4, R5'],['L','Libero 1','not in the starting six. Comes in for whichever middle is in the back row'],['L2','Libero 2','optional. Only one libero on court at a time']];
@@ -369,7 +372,7 @@ function svgCourt(kind,rot,big){
    s+=`<text x="${o.x}" y="${o.y+nf*.36}" text-anchor="middle" font-size="${nf}" font-weight="800" fill="${o.sub?'#be123c':INK}">${esc(t.main)}</text>`;
    if(t.under)s+=`<text x="${o.x}" y="${o.y+10.6}" text-anchor="middle" font-size="${fitFs(t.under,5.6)}" font-weight="700" fill="${INK}">${esc(t.under)}</text>`}
   else{const mf=fitFs(t.main,cap);s+=`<text x="${o.x}" y="${o.y-4.2}" text-anchor="middle" font-size="${fs[0]-.8}" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
-  s+=`<text x="${o.x}" y="${o.y+mf*.36+2.4}" text-anchor="middle" font-size="${mf}" font-weight="800" fill="${o.sub?'#be123c':INK}" stroke="${fl}" stroke-width="2" paint-order="stroke">${esc(t.main)}</text>`}
+  s+=`<text x="${o.x}" y="${o.y+mf*.36+2.4}" text-anchor="middle" font-size="${mf}" font-weight="800" letter-spacing="${(mf*.07).toFixed(2)}" fill="${o.sub?'#be123c':INK}" stroke="${fl}" stroke-width="2" paint-order="stroke">${esc(t.main)}</text>`}
   if(t.badge)s+=`<circle cx="${o.x+r*.78}" cy="${o.y-r*.78}" r="6" fill="${st}"/><text x="${o.x+r*.78}" y="${o.y-r*.78+2.4}" text-anchor="middle" font-size="6.2" font-weight="800" fill="#fff">${esc(t.badge)}</text>`;
   s+=`</g>`}
  return s+'</svg>'}
@@ -420,8 +423,8 @@ function renderGame(){
   <div class="turn">Turn your phone sideways for a bigger court</div>`;
  const active=S.subs.filter(r=>P(r.inp)&&!P(r.inp).out&&r.inp!==S.roles[r.out]&&(!r.adhoc||r.on)&&!(r.out==='L'||r.out==='L2'?false:Object.values(occ()).includes(r.inp)&&!r.on));
  const next=m.set+1;
- const banner=m.over?`<div class="ban"><b>Match over: ${w>l?'we won':w<l?'we lost':'split'} ${w}–${l}</b><button class="btn big" data-v="match">See the summary</button></div>`
-  :done?`<div class="ban"><b>Set ${m.set+1} ${c.win==='us'?'won':'lost'} ${c.us}–${c.them}</b>
+ const banner=m.over?`<div class="ban"><b>${m.sets.some(s=>s.win==='early')?'Match ended early':'Match over'}: ${w>l?'we won':w<l?'we lost':'even'} ${w}–${l} in sets${m.sets.some(s=>s.win==='early')?` (${m.sets.filter(s=>s.us||s.them).map(s=>s.us+'–'+s.them).join(', ')})`:''}</b><button class="btn big" data-v="match">See the summary</button></div>`
+  :done?`<div class="ban"><b>Set ${m.set+1} ${c.win==='early'?'ended early':c.win==='us'?'won':'lost'} ${c.us}–${c.them}</b>
    <div class="row2"><select id="nsSrv" aria-label="Next set we start"><option value="1">We serve</option><option value="0" ${S.start.serve?'':'selected'}>We receive</option></select>
    <select id="nsRot" aria-label="Next set rotation">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===S.start.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></div>
    <button class="btn" data-v="setup">Change lineup first</button><button class="btn big" id="bNextSet">Start set ${next+1}</button></div>`:'';
@@ -430,7 +433,7 @@ function renderGame(){
  $('rtop').innerHTML=`<span class="mode ${vs?'':'r'}">${peek?'Preview: ':''}${RL(vr,vs)}</span><span class="rset">${setl}</span>`;
  $('gR').innerHTML=`<div class="setline">${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}</div>
   <div class="score"><div>${g.us}<small>Us</small></div><div>${g.them}<small>Them</small></div></div>
-  ${pk}${banner}
+  ${pk}${banner}${tossBar(np,done)}
   <div class="row2"><button class="btn win" id="bWin" ${done?'disabled':''}>Our point</button><button class="btn lose" id="bLose" ${done?'disabled':''}>Their point</button></div>
   <div class="row2"><button class="btn undo" id="bUndo" ${g.hist.length?'':'disabled'}>↶ Undo</button><button class="btn" data-v="match">Match</button></div>
   ${warn}
@@ -460,14 +463,25 @@ function openRally(){const m=M();rlIdx=m.pts.length-1;$('rlBody').innerHTML=rall
 $('rlDlg').addEventListener('click',e=>{const b=e.target.closest('button'),m=M();if(e.target.id==='rlDlg'||b?.id==='rlX'){$('rlDlg').hidden=true;return}
  if(b?.id==='rlOld'&&rlIdx>0)rlIdx--;else if(b?.id==='rlNew'&&rlIdx<m.pts.length-1)rlIdx++;else return;$('rlBody').innerHTML=rallyHtml(m,rlIdx)});
 /* ---------- fix score or rotation (confirmed, logged, undoable) ---------- */
+function tossBar(np,done){const g=S.game,m=M();if(np||done||m.over||peek||g.us||g.them)return'';
+ return`<div class="toss"><div class="tosst">Coin toss · set ${m.set+1}</div><div class="row2"><button class="btn" data-toss="1" aria-pressed="${g.serve}">We serve</button><button class="btn" data-toss="0" aria-pressed="${!g.serve}">We receive</button></div>
+ <label class="tossr">Starting in <select id="tossRot">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===g.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></label>
+ <div class="hint">From your lineup sheet. This bar goes away after the first rally.</div></div>`}
 function openFix(){const g=S.game,o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('');
  $('fxBody').innerHTML=`<p class="hint">For referee corrections. Points by rotation and player stats keep only the rallies you logged; this just sets the scoreboard and court.</p>
  <div class="fxg"><label>Us<select id="fxU">${o(0,60,g.us)}</select></label><label>Them<select id="fxT2">${o(0,60,g.them)}</select></label>
  <label>Rotation<select id="fxR">${o(1,6,g.rot)}</select></label><label>We are<select id="fxS"><option value="1" ${g.serve?'selected':''}>Serving</option><option value="0" ${g.serve?'':'selected'}>Receiving</option></select></label></div>
- <div id="fxQ"></div><button class="btn big" id="fxGo">Review change</button>`;$('fxDlg').hidden=false}
+ <div id="fxQ"></div><button class="btn big" id="fxGo">Review change</button>
+ ${curSet().win||M().over?'':`<h4 style="margin:16px 0 4px">Out of time?</h4><p class="hint">Ends the set at ${g.us}–${g.them} and marks it "ended early". It doesn't count as a set won or lost. Stats stay. Undo reverses it.</p>
+ <div class="row2"><button class="btn" id="fxEnd">End set now</button><button class="btn" id="fxEndM">End set and match</button></div>`}`;$('fxDlg').hidden=false}
 function fixVals(){return{us:+$('fxU').value,them:+$('fxT2').value,rot:+$('fxR').value,serve:$('fxS').value==='1'}}
+$('gR').addEventListener('change',e=>{if(e.target.id!=='tossRot')return;const g=S.game;if(g.us||g.them)return;g.rot=+e.target.value;syncDs(g.rot);save();renderGame();toast(`${g.serve?'Serving':'Receiving'} first in Rotation ${g.rot}`)});
 $('fxDlg').addEventListener('change',()=>{if($('fxQ'))$('fxQ').innerHTML='',$('fxGo').textContent='Review change',$('fxGo').dataset.ok=''});
 $('fxDlg').addEventListener('click',e=>{const b=e.target.closest('button'),g=S.game,m=M();if(e.target.id==='fxDlg'||b?.id==='fxX'){$('fxDlg').hidden=true;return}
+ if(b?.id==='fxEnd'||b?.id==='fxEndM'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to confirm';return}
+  const c=curSet(),all=b.id==='fxEndM';push();c.us=g.us;c.them=g.them;c.win='early';(m.fixes=m.fixes||[]).push({t:Date.now(),s:m.set,end:all?'match':'set',at:[g.us,g.them]});
+  const f=FMT[m.fmt],[w,l]=setsWon(m);m.over=all||!f[1]||(f[2]?(w>=f[2]||l>=f[2]):false)||m.set>=f[1].length-1;if(!f[1]&&!all)m.over=false;
+  $('fxDlg').hidden=true;peek=0;save();renderGame();toast(all?'Match ended':'Set '+(m.set+1)+' ended early at '+g.us+'–'+g.them);return}
  if(b?.id!=='fxGo')return;const v=fixVals(),d=x=>`${x.us}–${x.them}, ${RL(x.rot,x.serve)}`,cur={us:g.us,them:g.them,rot:g.rot,serve:g.serve};
  if(d(v)===d(cur)){$('fxQ').innerHTML='<p class="hint">Nothing changed.</p>';return}
  if(!b.dataset.ok){$('fxQ').innerHTML=`<div class="fxq">Change <b>${d(cur)}</b> to <b>${d(v)}</b>? This is logged with the match and Undo reverses it.</div>`;b.textContent='Confirm change';b.dataset.ok='1';return}
@@ -551,7 +565,8 @@ $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e
  else{m.errs.push({...rec,k:b.dataset.err});score(false,{p:errFor.pid,k:b.dataset.err});toast(`${errName(b.dataset.err)} error: ${pname(errFor.pid)} · their point`)}
  closeErr();save();renderGame()});
 $('court').addEventListener('click',e=>{if(peek){peek=0;renderGame();return toast('Back to the live game')}const t=e.target.closest('[data-k]');if(t)openErr(t.dataset.k)});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#errDlg'))return;const g=S.game;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#errDlg'))return;
+ if(b.dataset.toss){const g=S.game;g.serve=b.dataset.toss==='1';syncDs(g.rot);save();renderGame();toast(`${g.serve?'Serving':'Receiving'} first in Rotation ${g.rot}`);return}const g=S.game;
  if(b.dataset.v)return show(b.dataset.v);
  if(b.dataset.actl){S.actL=b.dataset.actl;save();renderGame();return}
  if(b.dataset.sub){const r=S.subs.find(x=>x.id===b.dataset.sub);if(!r)return;
@@ -611,7 +626,7 @@ function summary(m0,live){const m=fset(m0);
 function summaryText(m){const name=id=>{const p=P(id);return p?`#${p.num} ${p.name}`:'Removed player'};
  const by={};m.errs.forEach(e=>{(by[e.p]=by[e.p]||[]).push(errName(e.k))});
  const sl=m.subsLog||[];return [`${m.opp?'vs '+m.opp:'Match'}${m.type?' ('+m.type+')':''}${m.event?' · '+m.event:''}${m.when?' · '+fmtWhen(m.when):''}`,result(m),
-  ...m.sets.filter(x=>x.us||x.them).map((x,i)=>`Set ${i+1}: ${x.us}-${x.them} · ${m.errs.filter(e=>e.s===i).length} errors · ${sl.filter(e=>e.s===i&&!e.lib).length} subs`),'',...(()=>{const w=m.wins||[],by={};w.forEach(e=>{(by[e.p]=by[e.p]||[]).push(winName(e.k))});return w.length?[`Points (${w.length}):`,...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),'']:[]})(),`Errors (${m.errs.length}):`,
+  ...m.sets.filter(x=>x.us||x.them).map((x,i)=>`Set ${i+1}: ${x.us}-${x.them}${x.win==='early'?' (ended early)':''} · ${m.errs.filter(e=>e.s===i).length} errors · ${sl.filter(e=>e.s===i&&!e.lib).length} subs`),'',...(()=>{const w=m.wins||[],by={};w.forEach(e=>{(by[e.p]=by[e.p]||[]).push(winName(e.k))});return w.length?[`Points (${w.length}):`,...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),'']:[]})(),`Errors (${m.errs.length}):`,
   ...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),...((m.viol||[]).length?['',`Rule warnings (${m.viol.length}):`,...m.viol.map(v=>`${subLine(v).replace(/–/g,'-')}: ${name(v.i)} in for ${name(v.o)}. ${v.why.join(' ')}`)]:[]),...((m.fixes||[]).length?['',`Score corrections (${m.fixes.length}):`,...m.fixes.map(f=>`Set ${f.s+1}: ${f.from.us}-${f.from.them} ${RL(f.from.rot,f.from.serve)} changed to ${f.to.us}-${f.to.them} ${RL(f.to.rot,f.to.serve)}`)]:[]),...(sl.length?['',`Subs (${sl.filter(x=>!x.lib).length}):`,...sl.map(x=>`${subLine(x).replace(/–/g,'-')}: ${name(x.i)} in for ${name(x.o)}${x.lib?' (libero replacement)':''}`)]:[])].join('\n')}
 function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
  $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`
@@ -707,7 +722,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.20</p>`;
+ <p class="ver">App version 0.21</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
