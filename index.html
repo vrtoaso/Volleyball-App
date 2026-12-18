@@ -57,6 +57,15 @@ section.on{display:block}
 .chip.idle[aria-pressed=true]{background:#e11d4855;border-color:#e11d48;color:var(--ink)}
 html.large .side,html.large .dbox,html.large #rtop{zoom:1.15}
 .lbl{font-size:13px;color:var(--mute);font-weight:700}
+.sechead{margin:18px 4px 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.thisset .tsh{display:flex;justify-content:space-between;align-items:baseline}.thisset .tsh small{font-size:15px;color:var(--mute)}
+.stiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.stile{all:unset;box-sizing:border-box;display:grid;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);cursor:pointer;width:100%;margin-bottom:8px}.stiles .stile{margin:0}
+.stile .sl{font-size:14px;font-weight:700;color:var(--mute)}.stile .sl i{font-style:normal;opacity:.8}
+.stile>b{font-size:34px;font-weight:800;line-height:1.05}.stile>small{font-size:14px;color:var(--mute)}
+.rstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px}.rc{display:grid;text-align:center;border-radius:8px;padding:4px 0;background:light-dark(#f1f5f9,#0b1220)}.rc b{font-size:21px}.rc small{font-size:12px;color:var(--mute)}.rc.bad{background:#e11d48;color:#fff}.rc.bad small{color:#fff}.rc.none{opacity:.5}
+.fprow,.tops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.fprow span{display:grid}.fprow b{font-size:30px;line-height:1}.fprow small,.tops small{font-size:13px;color:var(--mute)}.neg{color:#e11d48}.pos{color:light-dark(#15803d,#4ade80)}
+.tops div{font-size:17px;font-weight:600}.tops b{float:right}.stbody{font-size:18px;line-height:1.45;padding:4px 2px 8px}
 .sline{display:none;align-items:center;gap:8px;width:100%}.sline .rs{flex:0 1 auto;max-width:48%}.sline .sc{flex:1;justify-content:center}.sline .u{flex:none}
 .sline .rs{font-size:14px;font-weight:700;color:var(--mute);line-height:1.3}.sline .rs .srv{font-size:15px}
 .sline .sc{display:flex;align-items:baseline;gap:8px;font-size:36px;font-weight:800;line-height:1}
@@ -264,6 +273,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
  <div class="dhead"><b id="cfT">Check this sub</b><button class="x" id="cfX" aria-label="Close">×</button></div>
  <div id="cfBody"></div>
 </div></div>
+<div id="stDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="stT"><div class="dhead"><b id="stT"></b><button class="x" id="stX" aria-label="Close">×</button></div><div id="stBody" class="stbody"></div></div></div>
 <div id="shDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="dhead"><b id="shT">Lineup sheet</b><button class="x" id="shX" aria-label="Close">×</button></div><div id="shBody"></div></div></div>
 <div id="rlDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="rlT">
  <div class="dhead"><b id="rlT">Last rally</b><button class="x" id="rlX" aria-label="Close">×</button></div>
@@ -676,7 +686,7 @@ function summaryText(m){const name=id=>{const p=P(id);return p?`#${p.num} ${p.na
   ...m.sets.filter(x=>x.us||x.them).map((x,i)=>`Set ${i+1}: ${x.us}-${x.them}${x.win==='early'?' (ended early)':''} · ${m.errs.filter(e=>e.s===i).length} errors · ${sl.filter(e=>e.s===i&&!e.lib).length} subs`),'',...(()=>{const w=m.wins||[],by={};w.forEach(e=>{(by[e.p]=by[e.p]||[]).push(winName(e.k))});return w.length?[`Points (${w.length}):`,...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),'']:[]})(),`Errors (${m.errs.length}):`,
   ...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),...((m.viol||[]).length?['',`Rule warnings (${m.viol.length}):`,...m.viol.map(v=>`${subLine(v).replace(/–/g,'-')}: ${name(v.i)} in for ${name(v.o)}. ${v.why.join(' ')}`)]:[]),...((m.fixes||[]).length?['',`Score corrections (${m.fixes.length}):`,...m.fixes.map(f=>`Set ${f.s+1}: ${f.from.us}-${f.from.them} ${RL(f.from.rot,f.from.serve)} changed to ${f.to.us}-${f.to.them} ${RL(f.to.rot,f.to.serve)}`)]:[]),...(sl.length?['',`Subs (${sl.filter(x=>!x.lib).length}):`,...sl.map(x=>`${subLine(x).replace(/–/g,'-')}: ${name(x.i)} in for ${name(x.o)}${x.lib?' (libero replacement)':''}`)]:[])].join('\n')}
 function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
- $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${m.type==='Tournament'||S.day?.rows?.length?dayCard():''}
+ const live=liveSet(m),setup=`${m.type==='Tournament'||S.day?.rows?.length?dayCard():''}
  <div class="card"><h2>Current match</h2>${(S.day?.rows||[]).some(x=>x.kind==='play')?`<label class="dev">Which match is this?<select id="mPick"><option value="">— pick from today's schedule —</option>${[...S.day.rows].filter(x=>x.kind==='play').sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(x=>`<option value="${x.id}" ${x.mid===m.id?'selected':''}>${esc(fmtT(x.time))} vs ${esc(x.opp||'TBD')}${x.mid&&x.mid!==m.id?' (played)':''}</option>`).join('')}</select></label>`:''}<p>${m.pts.length||m.errs.length?'Saved with this match. When it ends, finish it below to start the next one.':'Fill this in before the first serve. It saves as you type, so just head to the court when ready.'}</p>
   <div class="mf"><label>Opponent<input type="text" id="mOpp" value="${esc(m.opp)}" placeholder="Team name"></label>
    <label>Opponent on the scoreboard (4 letters)<input type="text" id="mOppS" maxlength="4" value="${esc(m.oppShort||'')}" placeholder="${esc(oppSug(m)||'Them')}"></label>
@@ -684,9 +694,9 @@ function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
   <label>Event<input type="text" id="mEvent" value="${esc(m.event)}" placeholder="Tournament or gym"></label>
   <label>Type<select id="mType">${MTYPES.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>Format<select id="mFmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===m.fmt?'selected':''}>${n}</option>`).join('')}</select></label></div>
-  <div class="opts">${m.pts.length||m.errs.length?'<button class="btn" id="mNew">Finish this match and start the next one</button>':'<button class="btn big" data-v="game">Go to the court</button>'}</div></div>
- ${summary(m,true)}
- ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}</div>`:''}`)+BACK2;foldMatch()}
+  <div class="opts">${m.pts.length||m.errs.length?'<button class="btn" id="mNew">Finish this match and start the next one</button>':'<button class="btn big" data-v="game">Go to the court</button>'}</div></div>`;
+ $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${live?thisSet(m)+summary(m,true)+'<h3 class="sechead">Setup</h3>'+setup:setup+summary(m,true)}
+ ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}</div>`:''}`)+BACK2;foldMatch(!v&&live)}
 const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">Back to court</button></div>';
 $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,k]=e.target.dataset.wk.split('|'),r=S.day.rows.find(x=>x.id===id);r.work=r.work||[{},{},{}];r.work[+s][k]=e.target.value;if(!e.target.value)delete r.work[+s][k];save();return renderMatch()}
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
@@ -696,7 +706,9 @@ $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,
  if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event')renderMatch()});
 $('matchWrap').addEventListener('input',e=>{if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}if(e.target.id==='mOpp'){const lr=linkedRow();if(lr)lr.opp=e.target.value}if(e.target.id==='mEvent'&&S.day)S.day.event=e.target.value;const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df==='opp'){S.day.rows.find(x=>x.id===dr.dataset.dr).opp=e.target.value;save();return}const f={mOpp:'opp',mEvent:'event'}[e.target.id];if(f){M()[f]=e.target.value;save()}});
 $('matchWrap').addEventListener('change',()=>setTimeout(refreshMatchHeads,0));$('matchWrap').addEventListener('input',()=>setTimeout(refreshMatchHeads,0));
+$('stDlg').addEventListener('click',e=>{if(e.target.id==='stDlg'||e.target.closest('#stX'))$('stDlg').hidden=true});
 $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.stat){const x=STX[b.dataset.stat];$('stT').textContent=x[0];$('stBody').textContent=x[1];$('stDlg').hidden=false;return}
  if(b.dataset.mk){const c=b.closest('.card'),now=c.classList.toggle('shut');S.ui=S.ui||{};S.ui.mopen=S.ui.mopen||{};S.ui.mopen[b.dataset.mk]=!now;b.setAttribute('aria-expanded',String(!now));save();return}
  if(b.dataset.view){viewId=b.dataset.view;viewSet='all';renderMatch();scrollTo(0,0);$('matchWrap').parentElement.scrollTop=0;return}
  if(b.dataset.wtab){const[id,s]=b.dataset.wtab.split('|');S.ui=S.ui||{};S.ui.wtab=S.ui.wtab||{};S.ui.wtab[id]=+s;save();return renderMatch()}
@@ -807,9 +819,28 @@ function matchSum(k){const m=M(),rows=S.day?.rows||[];
  if(k==='m_Current match')return[m.opp?'vs '+m.opp:'No opponent yet',m.when?fmtWhen(m.when):'',FMT[m.fmt]?.[0]].filter(Boolean).join(' · ');
  if(k==='m_Past matches')return`${S.matches.length} saved`;return''}
 function matchNeeds(k){const m=M();if(k==="m_Today's schedule")return m.type==='Tournament'&&!(S.day?.rows||[]).some(x=>x.kind==='play');if(k==='m_Current match')return!m.opp&&!m.pts.length;return false}
-function foldMatch(){const open=S.ui?.mopen||{};
+function liveSet(m){return!m.over&&!curSet()?.win&&m.pts.some(x=>x.s===m.set&&!x.fix)}
+const STX={so:['Side-out %','When they serve, how often we win the rally (and get the serve back). It is the number one in-match stat for most club coaches. Around 55–60% is solid at 14U. Low? Look at serve receive and first-ball attacks.'],
+ ps:['Point-scoring %','When we serve, how often we win the rally. Around 35–45% is typical. Low? Check serve errors and our defense and transition.'],
+ rot:['Rotation +/−','Rallies won and lost this set in each rotation (serving and receiving together). The red one is our worst. It is a good time for a timeout, a sub, or a change in serve receive. With only a few rallies per rotation, one bad run can make a rotation look worse than it is.'],
+ fp:['Free points','Points we gave away with errors (serve, serve receive, attack, ball handling and so on) next to points we earned (kills, aces, blocks, tips). Most 14U sets are won by the team that gives away fewer. Only counts rallies where you tapped a player.'],
+ top:['Top players this set','The three players with the most points earned and the most errors this set. Only counts rallies where you tapped a player.']};
+function thisSet(m){const s=m.set,P2=m.pts.filter(x=>x.s===s&&!x.fix),rec=P2.filter(x=>!x.sv),srv=P2.filter(x=>x.sv);
+ const so=rec.filter(x=>x.w).length,ps=srv.filter(x=>x.w).length,pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+ const rot=[1,2,3,4,5,6].map(r=>{const q=P2.filter(x=>x.r===r);return[r,q.filter(x=>x.w).length,q.filter(x=>!x.w).length]});
+ const seen=rot.filter(x=>x[1]+x[2]),worst=seen.length?seen.reduce((a,b)=>(b[1]-b[2])<(a[1]-a[2])?b:a):null;
+ const E=(m.errs||[]).filter(x=>x.s===s),W=(m.wins||[]).filter(x=>x.s===s);
+ const cnt=l=>{const c={};l.forEach(x=>c[x.p]=(c[x.p]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3)};
+ const nm=id=>{const p=P(id);return p?(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+p.name:'?'};
+ const tile=(k,big,sub)=>`<button class="stile" data-stat="${k}"><span class="sl">${STX[k][0]} <i>ⓘ</i></span><b>${big}</b><small>${sub}</small></button>`;
+ return`<div class="card thisset"><h2 class="tsh">This set <small>Set ${s+1} · ${S.game.us}–${S.game.them}</small></h2>
+ <div class="stiles">${tile('so',pc(so,rec.length),`${so} of ${rec.length} when they serve`)}${tile('ps',pc(ps,srv.length),`${ps} of ${srv.length} when we serve`)}</div>
+ <button class="stile wide" data-stat="rot"><span class="sl">Rotation +/− <i>ⓘ</i></span><span class="rstrip">${rot.map(([r,w,l])=>`<span class="rc${worst&&worst[0]===r&&w-l<0?' bad':''}${w+l?'':' none'}"><small>R${r}</small><b>${w+l?(w-l>0?'+':'')+(w-l):'–'}</b><small>${w}–${l}</small></span>`).join('')}</span></button>
+ <button class="stile wide" data-stat="fp"><span class="sl">Free points <i>ⓘ</i></span><span class="fprow"><span><b class="neg">${E.length}</b><small>given away (our errors)</small></span><span><b class="pos">${W.length}</b><small>earned (kills, aces…)</small></span></span></button>
+ <button class="stile wide" data-stat="top"><span class="sl">Top players this set <i>ⓘ</i></span><span class="tops"><span><small>Points</small>${cnt(W).map(([p,n])=>`<div>${esc(nm(p))} <b>${n}</b></div>`).join('')||'<div class="none">—</div>'}</span><span><small>Errors</small>${cnt(E).map(([p,n])=>`<div>${esc(nm(p))} <b>${n}</b></div>`).join('')||'<div class="none">—</div>'}</span></span></button></div>`}
+function foldMatch(live){const open=S.ui?.mopen||{};
  $('matchWrap').querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>h2');if(!h)return;const k=MKEY(h.textContent);if(!k)return;
-  const need=matchNeeds(k),isOpen=k in open?open[k]:(!!MDEF[k]||need),b=document.createElement('button');b.className='cardh';b.dataset.mk=k;b.setAttribute('aria-expanded',String(isOpen));const sm=matchSum(k);
+  const need=matchNeeds(k),isOpen=live&&(k==='m_Current match'||k==="m_Today's schedule")?false:k in open?open[k]:(!!MDEF[k]||need),b=document.createElement('button');b.className='cardh';b.dataset.mk=k;b.setAttribute('aria-expanded',String(isOpen));const sm=matchSum(k);
   b.innerHTML=`<span class="ct">${esc(h.textContent)}${need?' <span class="cfill">Fill this in</span>':''}</span><span class="chev" aria-hidden="true">▾</span>${sm?`<span class="cs">${esc(sm)}</span>`:''}`;
   h.replaceWith(b);if(need)c.classList.add('fillme');if(!isOpen)c.classList.add('shut')})}
 function refreshMatchHeads(){$('matchWrap').querySelectorAll('.cardh[data-mk]').forEach(b=>{const k=b.dataset.mk,need=matchNeeds(k),sm=matchSum(k),c=b.closest('.card'),ct=b.querySelector('.ct');
@@ -867,7 +898,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.29</p>`;
+ <p class="ver">App version 0.30</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
