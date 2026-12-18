@@ -60,9 +60,9 @@ html.large .side,html.large .dbox,html.large #rtop{zoom:1.15}
 .sbox[data-sk],.slib[data-sk]{cursor:pointer}
 .gnet{text-align:center;font-weight:800;color:var(--mute);letter-spacing:.12em;border-bottom:4px solid var(--ink);padding-bottom:3px;margin:4px 0 8px}
 .ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gatk{border-top:2px dashed var(--line);margin:8px 0}
-.gbox{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid var(--line);border-radius:12px;padding:8px 4px;min-height:118px;background:var(--panel);cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
-.gbox .grn{font-size:15px;font-weight:800;color:var(--mute)}.gbox .gnum{font-size:34px;font-weight:800;line-height:1.05}.gbox .gnum.gl{font-size:22px;line-height:1.2}.gbox .gnm{font-size:16px;font-weight:700;overflow-wrap:anywhere}.gbox .gpos{font-size:13px;font-weight:700;color:var(--mute)}
-.gbox .gsub{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:13px;font-weight:800;color:light-dark(#be123c,#fda4af);width:100%}
+.gbox{all:unset;box-sizing:border-box;display:grid;align-content:start;justify-items:stretch;height:auto;overflow:visible;border:2px solid var(--line);border-radius:12px;padding:8px 4px;min-height:118px;background:var(--panel);cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.gbox>span,.gbox>div{display:block}.gbox .grn{font-size:15px;font-weight:800;color:var(--mute)}.gbox .gnum{font-size:34px;font-weight:800;line-height:1.05}.gbox .gnum.gl{font-size:22px;line-height:1.2}.gbox .gnm{font-size:16px;font-weight:700;overflow-wrap:anywhere}.gbox .gpos{font-size:13px;font-weight:700;color:var(--mute)}
+.gbox .gsub{margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);color:light-dark(#be123c,#fda4af);line-height:1.15}.gsub b{display:block;font-size:16px;letter-spacing:-.01em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsub small{display:block;font-size:13px;font-weight:700}
 .gst{display:inline-block;background:#e11d48;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
 .gbox.gsrv{border-color:var(--acc)}.gbox.gsel{outline:3px solid var(--acc)}
 .glibs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.glib{min-height:auto}
@@ -813,8 +813,8 @@ function optsPref(sel,blank,skip,pref,lab){const ok=p=>(!p.out&&!(skip&&skip.has
 const roleSkip=k=>new Set(Object.entries(S.roles).filter(([r])=>r!==k&&(LIB.has(k)||LIB.has(r))).map(([,v])=>v));
 const boxSubs=k=>S.subs.filter(r=>r.out===k&&!r.auto&&!r.adhoc),boxAll=k=>[...boxSubs(k),...(S.parked||[]).filter(r=>r.out===k).map(r=>({...r,_off:1}))].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
 function gridBox(k){const i=SPOT.indexOf(k),p=P(S.roles[k]),dr=k==='OH2'?dsRule():null;
- const subs=boxAll(k).map(r=>`<div class="gsub${r._off?' goff':''}">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'} · ${r.when==='always'?'always':r.when}${r.on?' <span class="gst">STARTS</span>':''}</div>`).join('')
-  +(dr?`<div class="gsub">DS swap ⇄ ${P(dr.inp)?'#'+esc(P(dr.inp).num)+' '+esc(P(dr.inp).name):'(pick)'} · front</div>`:'');
+ const subs=boxAll(k).map(r=>`<div class="gsub${r._off?' goff':''}"><b>⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'}</b><small>${r._off?'not active':r.when==='always'?'always':r.when+' row'}${r.on?' <span class="gst">STARTS</span>':''}</small></div>`).join('')
+  +(dr?`<div class="gsub"><b>⇄ ${P(dr.inp)?'#'+esc(P(dr.inp).num)+' '+esc(P(dr.inp).name):'(pick)'}</b><small>DS swap, front</small></div>`:'');
  return`<button class="gbox${i===0?' gsrv':''}${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">${ROMAN[i]}${i===0?' · serves':''}</span><span class="gnum">${p?esc(p.num):'—'}</span><span class="gnm">${p?esc(p.name):'Tap to pick'}</span><span class="gpos">${PABB[k]}</span>${subs}</button>`}
 function libBox(k){const p=P(S.roles[k]),sv=k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'),i=SPOT.indexOf(sv);
  return`<button class="gbox glib${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">Libero ${k==='L'?1:2}</span><span class="gnum gl">${p?esc(p.num)+' '+esc(p.name):'—'}</span><span class="gpos">${p?(i>=0?`serves for ${ROMAN[i]}${P(S.roles[sv])?' (#'+esc(P(S.roles[sv]).num)+')':''}`:'does not serve'):'Tap to pick'}</span>${boxSubs(k).map(r=>`<span class="gsub">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'}</span>`).join('')}</button>`}
@@ -948,7 +948,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.32</p>`;
+ <p class="ver">App version 0.32.1</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
