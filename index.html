@@ -141,7 +141,7 @@ tbody td:nth-child(2){width:76px}
 .cardh .chev{font-size:20px;color:var(--ink);transition:transform .15s}.card.shut .chev{transform:rotate(-90deg)}
 .card:not(.shut)>.cardh{margin-bottom:10px}.card.shut>*:not(.cardh){display:none!important}
 .cbad{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:#e11d48;color:#fff;font-size:14px;text-align:center;vertical-align:2px}
-.card.needs{border-color:#e11d48}.cwarn{color:var(--lose);display:block}.lkf{border:0;padding:0;margin:0;min-width:0}.lkf:disabled{opacity:.55}
+.card.needs{border-color:#e11d48}.cfill{display:inline-block;padding:1px 8px;border-radius:10px;background:#f2b705;color:#0b1f33;font-size:14px;vertical-align:3px}.card.fillme{border:2px solid #f2b705}.cwarn{color:var(--lose);display:block}.lkf{border:0;padding:0;margin:0;min-width:0}.lkf:disabled{opacity:.55}
 .lockn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:light-dark(#eef2f7,#1e2a3a);border-radius:10px;padding:8px 10px;font-weight:600}
 .add{margin-top:8px}
 .subrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -657,7 +657,7 @@ function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
   <label>Format<select id="mFmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===m.fmt?'selected':''}>${n}</option>`).join('')}</select></label></div>
   <div class="opts">${m.pts.length||m.errs.length?'<button class="btn" id="mNew">Finish this match and start the next one</button>':'<button class="btn big" data-v="game">Go to the court</button>'}</div></div>
  ${summary(m,true)}
- ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}</div>`:''}`)+BACK2}
+ ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}</div>`:''}`)+BACK2;foldMatch()}
 const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">Back to court</button></div>';
 $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,k]=e.target.dataset.wk.split('|'),r=S.day.rows.find(x=>x.id===id);r.work=r.work||[{},{},{}];r.work[+s][k]=e.target.value;if(!e.target.value)delete r.work[+s][k];save();return renderMatch()}
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
@@ -666,7 +666,9 @@ $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,
  const m=M(),t=e.target,f={mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}if(f==='event'&&S.day)S.day.event=t.value}
  if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event')renderMatch()});
 $('matchWrap').addEventListener('input',e=>{if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}if(e.target.id==='mOpp'){const lr=linkedRow();if(lr)lr.opp=e.target.value}if(e.target.id==='mEvent'&&S.day)S.day.event=e.target.value;const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df==='opp'){S.day.rows.find(x=>x.id===dr.dataset.dr).opp=e.target.value;save();return}const f={mOpp:'opp',mEvent:'event'}[e.target.id];if(f){M()[f]=e.target.value;save()}});
+$('matchWrap').addEventListener('change',()=>setTimeout(refreshMatchHeads,0));$('matchWrap').addEventListener('input',()=>setTimeout(refreshMatchHeads,0));
 $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mk){const c=b.closest('.card'),now=c.classList.toggle('shut');S.ui=S.ui||{};S.ui.mopen=S.ui.mopen||{};S.ui.mopen[b.dataset.mk]=!now;b.setAttribute('aria-expanded',String(!now));save();return}
  if(b.dataset.view){viewId=b.dataset.view;viewSet='all';renderMatch();scrollTo(0,0);$('matchWrap').parentElement.scrollTop=0;return}
  if(b.dataset.wtab){const[id,s]=b.dataset.wtab.split('|');S.ui=S.ui||{};S.ui.wtab=S.ui.wtab||{};S.ui.wtab[id]=+s;save();return renderMatch()}
  if(b.dataset.wshare){const r=S.day.rows.find(x=>x.id===b.dataset.wshare),t=workText(r);if(navigator.share&&!window.claude?.use){try{await navigator.share({title:'Work team',text:t});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into the team chat.')}catch(e){toast('Copy was blocked on this device.')}return}
@@ -768,6 +770,22 @@ function foldCards(){const open=S.ui?.open||{};
   const n=c.querySelectorAll('.warn').length,b=document.createElement('button');b.className='cardh';b.dataset.ck=k;b.setAttribute('aria-expanded',String(!!open[k]));
   b.innerHTML=`<span class="ct">${esc(h.textContent)}${n?` <span class="cbad">${n}</span>`:''}</span><span class="chev" aria-hidden="true">▾</span><span class="cs">${n?`<b class="cwarn">${esc(c.querySelector('.warn').textContent)}</b> `:''}${esc(cardSum(k))}</span>`;
   h.replaceWith(b);if(n)c.classList.add('needs');if(!open[k])c.classList.add('shut')})}
+/* ---------- Match tab: collapsible cards ---------- */
+const MKEY=t=>{const s=t.replace(/\s*\(.*$/,'').trim();return['Points by player','Errors by player','Points by rotation','Substitutions','Rule warnings','Error timeline','Current match','Past matches',"Today's schedule"].includes(s)?'m_'+s:null};
+const MDEF={'m_Points by rotation':1,'m_Current match':1,"m_Today's schedule":1};
+function matchSum(k){const m=M(),rows=S.day?.rows||[];
+ if(k==="m_Today's schedule"){const pl=rows.filter(x=>x.kind==='play'),wk=rows.filter(x=>x.kind==='work'),nx=[...pl].filter(x=>!x.mid).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))[0];return rows.length?`${pl.length} ${pl.length===1?'match':'matches'}${wk.length?', '+wk.length+' work':''}${nx?' · next: '+fmtT(nx.time)+' vs '+(nx.opp||'TBD'):''}`:'No rows yet'}
+ if(k==='m_Current match')return[m.opp?'vs '+m.opp:'No opponent yet',m.when?fmtWhen(m.when):'',FMT[m.fmt]?.[0]].filter(Boolean).join(' · ');
+ if(k==='m_Past matches')return`${S.matches.length} saved`;return''}
+function matchNeeds(k){const m=M();if(k==="m_Today's schedule")return m.type==='Tournament'&&!(S.day?.rows||[]).some(x=>x.kind==='play');if(k==='m_Current match')return!m.opp&&!m.pts.length;return false}
+function foldMatch(){const open=S.ui?.mopen||{};
+ $('matchWrap').querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>h2');if(!h)return;const k=MKEY(h.textContent);if(!k)return;
+  const need=matchNeeds(k),isOpen=k in open?open[k]:(!!MDEF[k]||need),b=document.createElement('button');b.className='cardh';b.dataset.mk=k;b.setAttribute('aria-expanded',String(isOpen));const sm=matchSum(k);
+  b.innerHTML=`<span class="ct">${esc(h.textContent)}${need?' <span class="cfill">Fill this in</span>':''}</span><span class="chev" aria-hidden="true">▾</span>${sm?`<span class="cs">${esc(sm)}</span>`:''}`;
+  h.replaceWith(b);if(need)c.classList.add('fillme');if(!isOpen)c.classList.add('shut')})}
+function refreshMatchHeads(){$('matchWrap').querySelectorAll('.cardh[data-mk]').forEach(b=>{const k=b.dataset.mk,need=matchNeeds(k),sm=matchSum(k),c=b.closest('.card'),ct=b.querySelector('.ct');
+ const f=ct.querySelector('.cfill');if(need&&!f)ct.insertAdjacentHTML('beforeend',' <span class="cfill">Fill this in</span>');if(!need&&f)f.remove();c.classList.toggle('fillme',need);
+ let cs=b.querySelector('.cs');if(sm){if(!cs){cs=document.createElement('span');cs.className='cs';b.appendChild(cs)}cs.textContent=sm}else if(cs)cs.remove()})}
 function renderSetup(){
  const used={};Object.entries(S.roles).forEach(([k,v])=>{if(v)(used[v]=used[v]||[]).push(k)});
  const dup=Object.entries(used).filter(([,v])=>v.length>1).map(([id,v])=>`${pname(id)} is in ${v.join(' and ')}`);
@@ -819,7 +837,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.24</p>`;
+ <p class="ver">App version 0.25</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
