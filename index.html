@@ -55,6 +55,7 @@ section.on{display:block}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 10px;font-size:14px;font-weight:600;min-height:36px}
 .chip[aria-pressed=true]{background:#e11d48;border-color:#e11d48;color:#fff}
 .chip.idle[aria-pressed=true]{background:#e11d4855;border-color:#e11d48;color:var(--ink)}
+html.large .side,html.large .dbox,html.large #rtop{zoom:1.15}
 .lbl{font-size:13px;color:var(--mute);font-weight:700}
 @media (orientation:portrait),(max-width:700px){
  #game.on{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow:auto;align-content:start}
@@ -173,9 +174,9 @@ h3{font-size:17px;margin:14px 0 6px}
 textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:inherit}
 .ver{font-size:12px;color:var(--mute);text-align:center}
 .subw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-radius:10px;padding:6px 10px;font-size:16px}
-.subw.now{background:#fde2e4;color:#9f1239;border:2px solid #e11d48}
+.subw.now{background:light-dark(#fde2e4,#3d0f18);color:light-dark(#9f1239,#fecdd3);border:2px solid #e11d48}
 .subw .subbtns{margin-left:auto}.subw .subbtns .btn{margin-left:0}.subw .subbtns .skip{background:transparent;color:inherit;border:1px solid currentColor}
-.subw.soon{background:#fff4d6;color:#7a4a00;border:2px solid #f2b705}
+.subw.soon{background:light-dark(#fff4d6,#3a2a05);color:light-dark(#7a4a00,#fde68a);border:2px solid #f2b705}
 .subw .btn{min-height:40px;margin-left:auto;background:#e11d48;color:#fff;border:0}
 .backbar{position:sticky;bottom:-14px;background:var(--bg);padding:10px 0 14px;display:grid}
 .setf{margin:-4px 0 10px}
@@ -184,9 +185,9 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .pcol h4{margin:0;font-size:15px;text-align:center;padding:4px;border-radius:6px}
 .pw h4{background:var(--win);color:#fff}.pl h4{background:var(--lose);color:#fff}
 .pw .ebtn{border:2px solid var(--win)}.pl .ebtn{border:2px solid var(--lose)}
-.pw .ebtn.subout{margin-top:14px;border:2px solid var(--ink);background:#eef2f7;font-weight:800}
-.sublist{grid-template-columns:1fr 1fr}.sublist .planned{border:2px solid var(--win);background:#eaf7ef}.sublist .illegal{opacity:.55;border-style:dashed}.sublist .ebtn small{display:block;font-size:12px;color:var(--lose);font-weight:600}.sublist h4{grid-column:1/-1}.sublist [data-subback]{grid-column:1/-1}
-.pl .ebtn.top{grid-column:1/-1;min-height:58px!important;font-size:19px!important;font-weight:800;background:#fdecea}
+.pw .ebtn.subout{margin-top:14px;border:2px solid var(--ink);background:light-dark(#eef2f7,#24384c);color:var(--ink);font-weight:800}
+.sublist{grid-template-columns:1fr 1fr}.sublist .planned{border:2px solid var(--win);background:light-dark(#eaf7ef,#0f3b24);color:var(--ink)}.sublist .illegal{opacity:.55;border-style:dashed}.sublist .ebtn small{display:block;font-size:12px;color:var(--lose);font-weight:600}.sublist h4{grid-column:1/-1}.sublist [data-subback]{grid-column:1/-1}
+.pl .ebtn.top{grid-column:1/-1;min-height:58px!important;font-size:19px!important;font-weight:800;background:light-dark(#fdecea,#4a1717);color:var(--ink)}
 .ebtn{min-height:46px!important;font-size:15px!important;padding:4px 6px}
 @media (orientation:landscape){.dbox{width:min(760px,100%)}.egrid{grid-template-columns:1fr 2fr}.pl{grid-template-columns:1fr 1fr}.pcol h4{grid-column:1/-1}.ebtn{min-height:40px!important}.dhead{font-size:17px}}
 .lnote{font-size:14px;color:var(--mute);margin:4px 0 0}
@@ -246,7 +247,8 @@ const GEO={
   {tok:{M:[32,34],OP:[188,82],S:[78,84],OHf:[48,148],OHb:[110,176],L:[172,148]},
    arr:[['M',[46,31],[76,28],[101,26]],['OP',[187,68],[195,45],[190,32]],['OHf',[47,134],[32,97],[31,62]]]}]}
 };
-const STY={M:['#0f172a','#ffffff'],OP:['#0f172a','#ffffff'],OHf:['#047857','#ffffff'],OHb:['#7c3aed','#ffffff'],L:['#b45309','#fef3c7'],S:['#1d4ed8','#dbeafe']};
+const STY={M:['#0f172a','#ffffff'],OP:['#0f172a','#ffffff'],OHf:['#047857','#ffffff'],OHb:['#7c3aed','#ffffff'],L:['#b45309','#fef3c7'],S:['#1d4ed8','#ffffff']};
+const INK='#0b1f33',fitFs=(txt,cap)=>Math.min(cap,29/(Math.max(3,String(txt).length)*.64));
 const ARC={OHf:'#047857',S:'#1d4ed8'};
 const FRONT=new Set(['M','OP','OHf']);
 const ROLES=[['S1','1 · Setter','serves first, sets R1–3, opposite R4–6'],['OH1','2 · Outside','front row R1, R5, R6'],['M1','3 · Middle','front row R1, R2, R6'],['S2','4 · Opposite','2nd setter: opposite R1–3, sets R4–6'],['OH2','5 · Outside / DS','front row R2, R3, R4. A DS starting here needs a sub in R2'],['M2','6 · Middle back','front row R3, R4, R5'],['L','Libero 1','not in the starting six. Comes in for whichever middle is in the back row'],['L2','Libero 2','optional. Only one libero on court at a time']];
@@ -323,6 +325,7 @@ function resolve(kind,rot){
  return{t,out,srv:t.srv?out[t.srv]:null,H:GEO[kind].H}
 }
 function lines(o){const p=P(o.pid);const n=p?p.name:'?',num=p?p.num:'';
+ if(S.show==='big')return{top:o.label,main:num?'#'+num:n,badge:'',under:num?n:''};
  if(S.show==='num')return{top:o.label,main:num?'#'+num:n,badge:''};
  if(S.show==='name')return{top:o.label,main:n,badge:''};
  return{top:o.label,main:n,badge:num}}
@@ -343,9 +346,13 @@ function svgCourt(kind,rot,big){
  for(const k in R.out){const o=R.out[k],[st,fl]=STY[o.st||k],t=lines(o);
   s+=big?`<g data-k="${k}" class="tap">`:`<g>`;
   if(o.sub)s+=`<circle cx="${o.x}" cy="${o.y}" r="${r+3}" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="3 2"/>`;
-  s+=`<circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="2"/>`;
-  s+=`<text x="${o.x}" y="${o.y-3}" text-anchor="middle" font-size="${fs[0]}" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
-  s+=`<text x="${o.x}" y="${o.y+fs[1]-0.5}" text-anchor="middle" font-size="${fs[1]}" font-weight="700" fill="${o.sub?'#be123c':st}" stroke="${fl}" stroke-width="2.2" paint-order="stroke">${esc(t.main)}</text>`;
+  s+=`<circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="2.6"/>`;
+  const cap=big?(S.cfg?.large?12:10.5):9,big2=t.under!=null;
+  if(big2){const nf=Math.min(cap+4.5,fitFs(t.main,cap+4.5));s+=`<text x="${o.x}" y="${o.y-7.2}" text-anchor="middle" font-size="5.6" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
+   s+=`<text x="${o.x}" y="${o.y+nf*.36}" text-anchor="middle" font-size="${nf}" font-weight="800" fill="${o.sub?'#be123c':INK}">${esc(t.main)}</text>`;
+   if(t.under)s+=`<text x="${o.x}" y="${o.y+10.6}" text-anchor="middle" font-size="${fitFs(t.under,5.6)}" font-weight="700" fill="${INK}">${esc(t.under)}</text>`}
+  else{const mf=fitFs(t.main,cap);s+=`<text x="${o.x}" y="${o.y-4.2}" text-anchor="middle" font-size="${fs[0]-.8}" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
+  s+=`<text x="${o.x}" y="${o.y+mf*.36+2.4}" text-anchor="middle" font-size="${mf}" font-weight="800" fill="${o.sub?'#be123c':INK}" stroke="${fl}" stroke-width="2" paint-order="stroke">${esc(t.main)}</text>`}
   if(t.badge)s+=`<circle cx="${o.x+r*.78}" cy="${o.y-r*.78}" r="6" fill="${st}"/><text x="${o.x+r*.78}" y="${o.y-r*.78+2.4}" text-anchor="middle" font-size="6.2" font-weight="800" fill="#fff">${esc(t.badge)}</text>`;
   s+=`</g>`}
  return s+'</svg>'}
@@ -645,12 +652,12 @@ function renderSetup(){
    <select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([k,v])=>`<option value="${k}" ${k===r.when?'selected':''}>${v}</option>`).join('')}</select>
    ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter in this spot, so this sub does nothing. Change it or remove it.</p>':''}
    ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">A sub for an outside hitter (DS) goes in only when that outside is in the back row. Set this to when back row.</p>':''}
-   ${r.when==='back'?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> She serves first</label>`:''}
+   ${r.when==='back'?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> Let ${esc(pnn(S.roles[r.out]))} serve first, then ${esc(pnn(r.inp))} comes in</label>`:''}
    <div class="subact"><label><input type="checkbox" data-f="on" ${r.on?'checked':''}> On</label>
    <button class="x" data-delsub="${r.id}" aria-label="Remove sub">× Remove</button></div></div>`).join('')}</div>
   <button class="btn add" id="addSub">Add a sub</button></div>
  <div class="card"><h2>Start of the set</h2><p>Which rotation you start in and whether you serve or receive first. If no point has been played yet in this set, the court switches right away. It's also the default each time you start a new set.</p><div class="opts">
-  <label>Show in circles<select id="optShow"><option value="both">Name with number badge</option><option value="name">Name only</option><option value="num">Number only</option></select></label>
+  <label>Show in circles<select id="optShow"><option value="both">Name with number badge</option><option value="name">Name only</option><option value="num">Number only</option><option value="big">Big number, small name</option></select></label>
   <label>Start in<select id="optRot">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===S.start.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></label>
   <label>We start<select id="optSrv"><option value="1">serving</option><option value="0" ${S.start.serve?'':'selected'}>receiving</option></select></label>
   <button class="btn" id="resetAll">Clear the starting lineup</button></div>
@@ -658,11 +665,13 @@ function renderSetup(){
  <div class="card"><h2>Settings</h2>
   <label class="ck"><input type="checkbox" id="cfUp" ${S.cfg?.upright?'checked':''}> Stay upright when I turn the phone sideways</label>
   <label class="ck"><input type="checkbox" id="cfWake" ${S.cfg?.wake?'checked':''}> Keep the screen awake while the app is open</label><p class="hint" id="wakeNote">${'wakeLock' in navigator?'Uses more battery. You can still lock the phone with the side button.':'This phone does not support keeping the screen awake from an app. Use Settings, Display &amp; Brightness, Auto-Lock instead.'}</p>
+  <label>Appearance<select id="cfTheme">${[['auto','Match my phone'],['light','Always light'],['dark','Always dark']].map(([v,n])=>`<option value="${v}" ${(S.cfg?.theme||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" id="cfLarge" ${S.cfg?.large?'checked':''}> Large text (names, popups, reminders)</label>
   <label>Subs allowed per set<select id="cfMax">${[['15','15 (USAV standard)'],['12','12'],['18','18'],['6','6'],['0','No limit']].map(([v,n])=>`<option value="${v}" ${String(S.cfg?.subMax??15)===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.17</p>`;
+ <p class="ver">App version 0.18</p>`;
  $('optShow').value=S.show}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -673,6 +682,8 @@ $('setupWrap').addEventListener('change',e=>{const t=e.target;
  else if(t.id==='cfUp'){S.cfg=S.cfg||{};S.cfg.upright=t.checked;applyUp()}
  else if(t.id==='cfWake'){S.cfg=S.cfg||{};S.cfg.wake=t.checked;applyWake()}
  else if(t.id==='cfMax'){S.cfg=S.cfg||{};S.cfg.subMax=+t.value}
+ else if(t.id==='cfTheme'){S.cfg=S.cfg||{};S.cfg.theme=t.value;applyLook()}
+ else if(t.id==='cfLarge'){S.cfg=S.cfg||{};S.cfg.large=t.checked;applyLook()}
  else if(t.dataset.f==='ds'){P(t.closest('tr').dataset.id).ds=t.checked}
  else if(t.dataset.f==='here'){P(t.closest('tr').dataset.id).out=!t.checked}
  else if(t.closest('tr[data-id]')||t.id==='qaText'){return}
@@ -700,16 +711,26 @@ $('setupWrap').addEventListener('click',e=>{const b=e.target.closest('button');i
  save();renderSetup()});
 
 /* ---------- PDF ---------- */
+function planList(){return S.subs.filter(r=>!r.adhoc&&(r.when==='front'||r.when==='back')&&P(r.inp)&&r.inp!==S.roles[r.out])}
+function planPicked(){const ids=new Set(S.pdf.plan||[]);return planList().filter(r=>ids.has(r.id))}
+function planText(r){return`${pnn(r.inp)} for ${pnn(S.roles[r.out])} · ${r.when} row${r.sf&&r.when==='back'?` (${pname(S.roles[r.out])} serves first)`:''}`}
+/* draw the sheets as if the picked planned subs were made on cadence */
+function withPlan(kind,rot,fn){const pk=planPicked();if(!pk.length)return fn();const saved=S.subs.map(r=>r.on),roles=new Set(pk.map(r=>r.out)),used=new Set();
+ S.subs.forEach(r=>{if(roles.has(r.out))r.on=false});
+ for(const r of pk){if(used.has(r.out))continue;if(dueAt(r,rot,kind==='serve')){r.on=true;used.add(r.out)}}
+ try{return fn()}finally{S.subs.forEach((r,i)=>{r.on=saved[i]})}}
 function renderPdf(){const L=S.pdf.layout==='landscape';
- const on=S.subs.filter(r=>r.on&&P(r.inp));
- const sheet=(kind,name)=>`<div class="sheet"><h3>${esc(S.pdf.title)} 6-2 ${name} rotations (1–6)</h3><div class="grid" style="grid-template-columns:repeat(${L?3:2},minmax(0,1fr))">${order(L).map(n=>`<div>${kind==='serve'?'Serving':'Serve receive'} ${n}${svgCourt(kind,n)}</div>`).join('')}</div></div>`;
- $('pdfWrap').innerHTML=`<div class="card"><h2>Print sheets</h2><p>Page 1 is serving, page 2 is serve receive, sized to fill a letter page. Subs that are switched on appear with a red ring${on.length?` (on now: ${esc(on.map(r=>pname(r.inp)+' for '+pname(S.roles[r.out])).join(', '))})`:' (none on now)'}.</p>
+ const on=S.subs.filter(r=>r.on&&P(r.inp)),pl=planList(),pk=planPicked(),dup=pk.filter((r,i)=>pk.findIndex(x=>x.out===r.out)!==i);
+ const sheet=(kind,name)=>`<div class="sheet"><h3>${esc(S.pdf.title)} 6-2 ${name} rotations (1–6)</h3><div class="grid" style="grid-template-columns:repeat(${L?3:2},minmax(0,1fr))">${order(L).map(n=>`<div>${kind==='serve'?'Serving':'Serve receive'} ${n}${withPlan(kind,n,()=>svgCourt(kind,n))}</div>`).join('')}</div></div>`;
+ $('pdfWrap').innerHTML=`<div class="card"><h2>Print sheets</h2><p>Page 1 is serving, page 2 is serve receive, sized to fill a letter page.</p>
+  ${pl.length?`<h3>Planned subs on the sheets</h3><p class="hint">Tick the subs to draw. Each rotation shows them where they'd be on court, with a red ring.</p>${pl.map(r=>`<label class="ck"><input type="checkbox" data-pplan="${r.id}" ${(S.pdf.plan||[]).includes(r.id)?'checked':''}> ${esc(planText(r))}</label>`).join('')}${dup.length?`<p class="warn">Two subs are ticked for the same spot. The sheet shows the first one: ${esc(pk.find(x=>x.out===dup[0].out).inp&&pnn(pk.find(x=>x.out===dup[0].out).inp))}.</p>`:''}`:'<p class="hint">Add planned subs on the Lineup tab to show them on the sheets.</p>'}
+  ${!pk.length&&on.length?`<p class="hint">With none ticked, the sheets show the subs on court right now: ${esc(on.map(r=>pname(r.inp)+' for '+pname(S.roles[r.out])).join(', '))}.</p>`:''}
   <div class="opts"><label>Title<input type="text" id="pTitle" value="${esc(S.pdf.title)}"></label>
   <label>Page<select id="pLayout"><option value="landscape">Landscape (biggest courts)</option><option value="portrait" ${L?'':'selected'}>Portrait (like your original)</option></select></label>
   <button class="btn big" id="pGo">Download PDF</button></div></div>
   <div class="prev">${sheet('serve','serving')}${sheet('recv','serve-receive')}</div>`}
 const order=L=>L?[1,2,3,4,5,6]:[1,4,2,5,3,6];
-$('pdfWrap').addEventListener('change',e=>{if(e.target.id==='pLayout'){S.pdf.layout=e.target.value;save();renderPdf()}if(e.target.id==='pTitle'){S.pdf.title=e.target.value;save();renderPdf()}});
+$('pdfWrap').addEventListener('change',e=>{if(e.target.dataset.pplan){const id=e.target.dataset.pplan,a=new Set(S.pdf.plan||[]);e.target.checked?a.add(id):a.delete(id);S.pdf.plan=[...a];save();renderPdf();return}if(e.target.id==='pLayout'){S.pdf.layout=e.target.value;save();renderPdf()}if(e.target.id==='pTitle'){S.pdf.title=e.target.value;save();renderPdf()}});
 $('pdfWrap').addEventListener('click',e=>{if(e.target.id==='pGo')makePdf()});
 function hex(c){return[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
 function buildPdf(){
@@ -722,12 +743,12 @@ function buildPdf(){
   doc.text(`${S.pdf.title} 6-2 ${kind==='serve'?'Serving':'Serve-Receive'} Rotations (1–6)`.replace('–','-'),m,m+12);
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(90,107,124);
   const lu=ROLES.map(([k])=>`${k} #${P(S.roles[k])?.num||''} ${pname(S.roles[k])}`).join('   ');
-  const on=S.subs.filter(r=>r.on&&P(r.inp)).map(r=>`${pnn(r.inp)} for ${pnn(S.roles[r.out])} (${r.when})`);
-  doc.text(lu+(on.length?'   |   Subs on: '+on.join(', '):''),m,Hp-m+2);
+  const pk=planPicked(),on=pk.length?pk.map(planText):S.subs.filter(r=>r.on&&P(r.inp)).map(r=>`${pnn(r.inp)} for ${pnn(S.roles[r.out])} (${r.when})`);
+  doc.text(lu,m,Hp-m+2);if(on.length){doc.setTextColor(190,18,60);doc.text((pk.length?'Planned subs (red ring): ':'Subs on: ')+on.join(',  ').replace(/·/g,'-'),m,m+22)}doc.setTextColor(90,107,124);
   doc.text(`Page ${pi+1} of 2`,W-m,Hp-m+2,{align:'right'});
   order(L).forEach((n,i)=>{const c=i%cols,r=Math.floor(i/cols),x0=m+c*(cw+gx),y0=m+head+r*(ch+gy);
    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(11,31,51);
-   const R=resolve(kind,n);
+   const R=withPlan(kind,n,()=>resolve(kind,n));
    doc.text(`${kind==='serve'?'Serving':'Serve Receive'} ${n}`,x0,y0+10);
    if(kind==='serve'&&R.srv){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Server: '+pname(R.srv.pid),x0+cw,y0+10,{align:'right'})}
    const k=Math.min(cw/220,(ch-tl)/234),ox=x0+(cw-220*k)/2,oy=y0+tl-2*k;drawCourt(doc,R,k,ox,oy)})});
@@ -747,9 +768,10 @@ function drawCourt(d,R,k,ox,oy){
   d.triangle(X(tip[0]),Y(tip[1]),X(tip[0]-Lh*Math.cos(ang)+w*Math.sin(ang)),Y(tip[1]-Lh*Math.sin(ang)-w*Math.cos(ang)),X(tip[0]-Lh*Math.cos(ang)-w*Math.sin(ang)),Y(tip[1]-Lh*Math.sin(ang)+w*Math.cos(ang)),'F')}
  for(const kk in R.out){const o=R.out[kk],[st,fl]=STY[o.st||kk].map(hex),t=lines(o),r=15;
   if(o.sub){d.setDrawColor(225,29,72);d.setLineWidth(2*k);d.setLineDashPattern([3*k,2*k],0);d.circle(X(o.x),Y(o.y),(r+3)*k,'S');d.setLineDashPattern([],0)}
-  d.setDrawColor(...st);d.setFillColor(...fl);d.setLineWidth(2*k);d.circle(X(o.x),Y(o.y),r*k,'FD');
-  d.setTextColor(...st);d.setFont('helvetica','bold');d.setFontSize(7*k);d.text(t.top,X(o.x),Y(o.y-3),{align:'center'});
-  if(o.sub)d.setTextColor(190,18,60);d.setFontSize(8*k);d.text(t.main,X(o.x),Y(o.y+7.5),{align:'center'});
+  d.setDrawColor(...st);d.setFillColor(...fl);d.setLineWidth(2.6*k);d.circle(X(o.x),Y(o.y),r*k,'FD');
+  d.setTextColor(...st);d.setFont('helvetica','bold');
+  if(t.under!=null){d.setFontSize(5.6*k);d.text(t.top,X(o.x),Y(o.y-7.2),{align:'center'});const nf=Math.min(13,fitFs(t.main,13));d.setTextColor(...(o.sub?[190,18,60]:[11,31,51]));d.setFontSize(nf*k);d.text(t.main,X(o.x),Y(o.y+nf*.36),{align:'center'});if(t.under){d.setTextColor(11,31,51);d.setFontSize(fitFs(t.under,5.6)*k);d.text(t.under,X(o.x),Y(o.y+10.6),{align:'center'})}}
+  else{d.setFontSize(6.6*k);d.text(t.top,X(o.x),Y(o.y-4.2),{align:'center'});const mf=fitFs(t.main,9);d.setTextColor(...(o.sub?[190,18,60]:[11,31,51]));d.setFontSize(mf*k);d.text(t.main,X(o.x),Y(o.y+mf*.36+2.4),{align:'center'})}
   if(t.badge){d.setFillColor(...st);const bx=o.x+r*.78,by=o.y-r*.78;d.circle(X(bx),Y(by),6*k,'F');d.setTextColor(255,255,255);d.setFontSize(6.2*k);d.text(t.badge,X(bx),Y(by+2.2),{align:'center'})}}
 }
 let dl=null;
@@ -829,13 +851,14 @@ async function sync(){try{
 
 function fix(){(S.subs||[]).forEach(r=>{if(dsOH(r)&&r.when==='front')r.when='back'});if(!S.match)S.match=newMatch();if(!S.match.subsLog)S.match.subsLog=[];if(!S.match.wins)S.match.wins=[];if(!S.matches)S.matches=[];const c=S.match.sets[S.match.set];if(c&&!c.win){c.us=S.game.us;c.them=S.game.them}}
 /* stay upright: iOS web apps can't lock rotation, so when the phone turns sideways we turn the page back */
+function applyLook(){const h=document.documentElement,th=S.cfg?.theme||'auto';h.style.colorScheme=th==='auto'?'light dark':th;h.classList.toggle('large',!!S.cfg?.large)}
 function applyUp(){const h=document.documentElement,on=!!S.cfg?.upright&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;
  let a=typeof window.orientation==='number'?window.orientation:(screen.orientation?.angle??90);if(a===270)a=-90;
  h.classList.toggle('upr',on);h.classList.toggle('upl',on&&a===90);h.classList.toggle('upr2',on&&a!==90)}
 addEventListener('resize',()=>{if(S)applyUp()});addEventListener('orientationchange',()=>setTimeout(()=>S&&applyUp(),200));
 let wl=null;async function applyWake(){try{if(S.cfg?.wake&&'wakeLock' in navigator&&document.visibilityState==='visible'){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){await wl.release();wl=null}}catch(e){wl=null}}
 document.addEventListener('visibilitychange',()=>{if(S)applyWake()});
-function start(d){S=d&&d.v===1?d:load();fix();applyUp();applyWake();
+function start(d){S=d&&d.v===1?d:load();fix();applyUp();applyWake();applyLook();
  if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(!window.claude&&ios&&!standalone)setTimeout(()=>toast('For full screen: tap Share, then Add to Home Screen.'),800);const v=location.hash.slice(1);show(VIEWS.includes(v)?v:'game');
