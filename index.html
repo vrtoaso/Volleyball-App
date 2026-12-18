@@ -286,10 +286,9 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=id=>S.roster.find(p=>p.id===id);
 const pname=id=>P(id)?.name||'—';
-/* short name for the circles: names of 5 letters or fewer stay; a name sharing its first two letters with a teammate (Em, Emily, Emery) stays spelled out */
-function sugShort(p){const n=(p.name||'').trim();if(n.length<=5)return n;const f0=n.slice(0,2).toLowerCase();if(S.roster.some(q=>q!==p&&(q.name||'').trim().slice(0,2).toLowerCase()===f0))return n;
- let s=n.slice(0,4);const nx=n[4],cons=c=>c&&/[bcdfghjklmnpqrstvwxz]/i.test(c);if(cons(nx)&&cons(s[3])&&nx.toLowerCase()!==s[3].toLowerCase())s+=nx;return s}
-const sname=p=>p?((p.short||'').trim()||sugShort(p)):'?';
+/* short name for the circles: 4 letters max for every player (Vinnie's call), so all names draw at one size */
+function sugShort(p){return (p.name||'').trim().slice(0,4)}
+const sname=p=>p?(((p.short||'').trim()||sugShort(p)).slice(0,4)):'?';
 const dsOH=r=>!r.auto&&(r.out==='OH1'||r.out==='OH2');
 /* DS at spot 5: an automatic swap rule. The DS is the OH2 starter; the front-row outside is "in" whenever OH2 is front row. */
 /* popup order by where the tapped player is (fixed per situation, never by counts) */
@@ -371,7 +370,7 @@ function svgCourt(kind,rot,big){
   if(big2){const nf=Math.min(cap+4.5,fitFs(t.main,cap+4.5));s+=`<text x="${o.x}" y="${o.y-7.2}" text-anchor="middle" font-size="5.6" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
    s+=`<text x="${o.x}" y="${o.y+nf*.36}" text-anchor="middle" font-size="${nf}" font-weight="800" fill="${o.sub?'#be123c':INK}">${esc(t.main)}</text>`;
    if(t.under)s+=`<text x="${o.x}" y="${o.y+10.6}" text-anchor="middle" font-size="${fitFs(t.under,5.6)}" font-weight="700" fill="${INK}">${esc(t.under)}</text>`}
-  else{const mf=fitFs(t.main,cap);s+=`<text x="${o.x}" y="${o.y-4.2}" text-anchor="middle" font-size="${fs[0]-.8}" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
+  else{const mf=fitFs(S.show==='num'?t.main:'MMMM',cap);s+=`<text x="${o.x}" y="${o.y-4.2}" text-anchor="middle" font-size="${fs[0]-.8}" font-weight="800" fill="${st}">${esc(t.top)}</text>`;
   s+=`<text x="${o.x}" y="${o.y+mf*.36+2.4}" text-anchor="middle" font-size="${mf}" font-weight="800" letter-spacing="${(mf*.07).toFixed(2)}" fill="${o.sub?'#be123c':INK}" stroke="${fl}" stroke-width="2" paint-order="stroke">${esc(t.main)}</text>`}
   if(t.badge)s+=`<circle cx="${o.x+r*.78}" cy="${o.y-r*.78}" r="6" fill="${st}"/><text x="${o.x+r*.78}" y="${o.y-r*.78+2.4}" text-anchor="middle" font-size="6.2" font-weight="800" fill="#fff">${esc(t.badge)}</text>`;
   s+=`</g>`}
@@ -684,9 +683,9 @@ function renderSetup(){
  const dup=Object.entries(used).filter(([,v])=>v.length>1).map(([id,v])=>`${pname(id)} is in ${v.join(' and ')}`);
  Object.entries(S.roles).forEach(([k,v])=>{if(P(v)?.out)dup.push(`${pname(v)} (${k}) is marked not here`)});SPOT.forEach((k,i)=>{if(!S.roles[k])dup.push(`spot ${i+1} is empty`)});const lk=lineupLocked();
  const here=S.roster.filter(p=>!p.out),gone=S.roster.filter(p=>p.out);
- const rosterCard=`<div class="card"><h2>Team and who's here</h2><p>Untick <b>Here</b> for anyone missing today (injured, sick, away). They drop out of the lineup and sub choices until you tick them again. <b>Short</b> is the name inside the circles; leave it blank to use the grey suggestion. Tick <b>DS</b> for a back-row-only player and the Game screen warns you when she rotates to the front row.</p>
+ const rosterCard=`<div class="card"><h2>Team and who's here</h2><p>Untick <b>Here</b> for anyone missing today (injured, sick, away). They drop out of the lineup and sub choices until you tick them again. <b>Short</b> is the name inside the circles, 4 letters at most so every name is the same size. Leave it blank to use the first 4 letters, or type your own (like Avry). Tick <b>DS</b> for a back-row-only player and the Game screen warns you when she rotates to the front row.</p>
   <p class="here">Here today: <b>${here.length}</b> of ${S.roster.length}${gone.length?` · Not here: ${esc(gone.map(p=>p.name).join(', '))}`:''}</p>
-  <table><thead><tr><th>Here</th><th>#</th><th>Name</th><th>Short</th><th>DS</th><th></th></tr></thead><tbody>${[...S.roster].sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999)).map(p=>`<tr data-id="${esc(p.id)}" class="${p.out?'outrow':''}"><td><input type="checkbox" class="dsb" data-f="here" ${p.out?'':'checked'} aria-label="Here today"></td><td><input class="num" type="text" inputmode="numeric" data-f="num" value="${esc(p.num)}" aria-label="Number"></td><td><input type="text" data-f="name" value="${esc(p.name)}" aria-label="Name"></td><td><input class="short" type="text" data-f="short" value="${esc(p.short||'')}" placeholder="${esc(sugShort(p))}" aria-label="Short name in circles"></td><td><input type="checkbox" class="dsb" data-f="ds" ${p.ds?'checked':''} aria-label="Defensive specialist: warn when in front row"></td><td><button class="x" data-delp="${esc(p.id)}" aria-label="Remove player from team">×</button></td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>Here</th><th>#</th><th>Name</th><th>Short</th><th>DS</th><th></th></tr></thead><tbody>${[...S.roster].sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999)).map(p=>`<tr data-id="${esc(p.id)}" class="${p.out?'outrow':''}"><td><input type="checkbox" class="dsb" data-f="here" ${p.out?'':'checked'} aria-label="Here today"></td><td><input class="num" type="text" inputmode="numeric" data-f="num" value="${esc(p.num)}" aria-label="Number"></td><td><input type="text" data-f="name" value="${esc(p.name)}" aria-label="Name"></td><td><input class="short" type="text" data-f="short" maxlength="4" value="${esc(p.short||'')}" placeholder="${esc(sugShort(p))}" aria-label="Short name in circles"></td><td><input type="checkbox" class="dsb" data-f="ds" ${p.ds?'checked':''} aria-label="Defensive specialist: warn when in front row"></td><td><button class="x" data-delp="${esc(p.id)}" aria-label="Remove player from team">×</button></td></tr>`).join('')}</tbody></table>
   <details class="qa"><summary>+ Add several players at once (tap to open)</summary><p class="lnote">One player per line, number then name, like <b>11 Harmony</b>. You can paste a list.</p><textarea id="qaText" rows="6" placeholder="1 Avery&#10;2 Sophia&#10;4 Em"></textarea><button class="btn add" id="qaGo">Add these players</button></details>
   <div class="opts"><button class="btn add" id="addP">Add a player</button>${gone.length?'<button class="btn add" id="allHere">Mark everyone here</button>':''}</div></div>`;
  $('setupWrap').innerHTML=rosterCard+`
@@ -722,7 +721,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.21</p>`;
+ <p class="ver">App version 0.22</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -825,7 +824,7 @@ function drawCourt(d,R,k,ox,oy){
   d.setDrawColor(...st);d.setFillColor(...fl);d.setLineWidth(1.7*k);d.circle(X(o.x),Y(o.y),r*k,'FD');
   d.setTextColor(...st);d.setFont('helvetica','bold');
   if(t.under!=null){d.setFontSize(5.6*k);d.text(t.top,X(o.x),Y(o.y-7.2),{align:'center'});const nf=Math.min(13,fitFs(t.main,13));d.setTextColor(...(o.sub?[190,18,60]:[11,31,51]));d.setFontSize(nf*k);d.text(t.main,X(o.x),Y(o.y+nf*.36),{align:'center'});if(t.under){d.setTextColor(11,31,51);d.setFontSize(fitFs(t.under,5.6)*k);d.text(t.under,X(o.x),Y(o.y+10.6),{align:'center'})}}
-  else{d.setFontSize(6.6*k);d.text(t.top,X(o.x),Y(o.y-4.2),{align:'center'});const mf=fitFs(t.main,10.5);d.setTextColor(...(o.sub?[190,18,60]:[11,31,51]));d.setFontSize(mf*k);d.text(t.main,X(o.x),Y(o.y+mf*.36+2.4),{align:'center'})}
+  else{d.setFontSize(6.6*k);d.text(t.top,X(o.x),Y(o.y-4.2),{align:'center'});const mf=fitFs(S.show==='num'?t.main:'MMMM',10.5);d.setTextColor(...(o.sub?[190,18,60]:[11,31,51]));d.setFontSize(mf*k);d.text(t.main,X(o.x),Y(o.y+mf*.36+2.4),{align:'center'})}
   if(t.badge){d.setFillColor(...st);const bx=o.x+r*.78,by=o.y-r*.78;d.circle(X(bx),Y(by),6*k,'F');d.setTextColor(255,255,255);d.setFontSize(6.2*k);d.text(t.badge,X(bx),Y(by+2.2),{align:'center'})}}
 }
 let dl=null;
