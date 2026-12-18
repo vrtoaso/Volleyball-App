@@ -57,6 +57,21 @@ section.on{display:block}
 .chip.idle[aria-pressed=true]{background:#e11d4855;border-color:#e11d48;color:var(--ink)}
 html.large .side,html.large .dbox,html.large #rtop{zoom:1.15}
 .lbl{font-size:13px;color:var(--mute);font-weight:700}
+.gnet{text-align:center;font-weight:800;color:var(--mute);letter-spacing:.12em;border-bottom:4px solid var(--ink);padding-bottom:3px;margin:4px 0 8px}
+.ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gatk{border-top:2px dashed var(--line);margin:8px 0}
+.gbox{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid var(--line);border-radius:12px;padding:8px 4px;min-height:118px;background:var(--panel);cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.gbox .grn{font-size:15px;font-weight:800;color:var(--mute)}.gbox .gnum{font-size:34px;font-weight:800;line-height:1.05}.gbox .gnum.gl{font-size:22px;line-height:1.2}.gbox .gnm{font-size:16px;font-weight:700;overflow-wrap:anywhere}.gbox .gpos{font-size:13px;font-weight:700;color:var(--mute)}
+.gbox .gsub{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:13px;font-weight:800;color:light-dark(#be123c,#fda4af);width:100%}
+.gst{display:inline-block;background:#e11d48;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
+.gbox.gsrv{border-color:var(--acc)}.gbox.gsel{outline:3px solid var(--acc)}
+.glibs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.glib{min-height:auto}
+.linkb{all:unset;cursor:pointer;color:var(--mute);font-size:15px;font-weight:700;text-decoration:underline;margin:6px 0}
+.bpan{position:fixed;inset:0;background:#0009;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.bpbox{background:var(--bg,var(--panel));background:var(--panel);width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.bpbox .dhead b{font-size:22px}.bpd{margin:0;color:var(--mute);font-size:15px}.bph{font-size:14px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.bpbox label{display:grid;gap:3px;font-size:15px;font-weight:700}.bpbox select{font-size:19px;font-weight:700;min-height:50px}
+.bpbox .lkf{display:grid;gap:10px;border:0;padding:0;margin:0}.bsub{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}
+.bpbox .bsub{grid-template-columns:1fr 1fr}.bpbox .bsub>label:not(.sfk){display:grid!important;gap:3px}.bpbox .bsub>.sfk,.bpbox .bsub>.subact,.bpbox .bsub>.warn{grid-column:1/-1}.bpbox .bsub>.sfk{display:flex!important;gap:8px;align-items:center;font-size:16px}.bsub .subact{display:flex;justify-content:space-between;align-items:center}.bsub .subact .ck{display:flex!important;gap:8px}.bsub .subact .x{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;white-space:nowrap}.bsub .ck{display:flex;align-items:center;gap:8px;font-size:17px}.bsub .ck input,.bsub .sfk input{width:22px;height:22px}
 .sechead{margin:18px 4px 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .thisset .tsh{display:flex;justify-content:space-between;align-items:baseline}.thisset .tsh small{font-size:15px;color:var(--mute)}
 .stiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
@@ -434,7 +449,7 @@ const WIN=[['kill','Kill'],['ace','Ace'],['blk','Block'],['tip','Tip / dump'],['
 const winName=k=>(WIN.find(e=>e[0]===k)||[,k])[1];
 const errName=k=>(ERR.find(e=>e[0]===k)||[,k])[1];
 const FMT={bo3:['Best of 3 (25, 25, 15)',[25,25,15],2],all3:['3 sets to 25, play all',[25,25,25],0],two:['2 sets to 25, play both',[25,25],0],one:['1 set to 25',[25],0],open:['No limit, just keep score',null,0]};
-const MTYPES=['Tournament','Scrimmage','League','Practice'];
+const MTYPES=['Tournament','Scrimmage','League','Practice'];const SCHEDT=new Set(['Tournament','League']);
 function newMatch(prev){const m={id:'m'+Date.now(),opp:'',when:'',event:prev?.event||'',type:prev?.type||'Tournament',fmt:prev?.fmt||'bo3',sets:[{us:0,them:0,win:null}],set:0,over:false,errs:[],pts:[],subsLog:[],wins:[]};return m}
 const M=()=>S.match;
 const curSet=()=>M().sets[M().set];
@@ -686,15 +701,15 @@ function summaryText(m){const name=id=>{const p=P(id);return p?`#${p.num} ${p.na
   ...m.sets.filter(x=>x.us||x.them).map((x,i)=>`Set ${i+1}: ${x.us}-${x.them}${x.win==='early'?' (ended early)':''} · ${m.errs.filter(e=>e.s===i).length} errors · ${sl.filter(e=>e.s===i&&!e.lib).length} subs`),'',...(()=>{const w=m.wins||[],by={};w.forEach(e=>{(by[e.p]=by[e.p]||[]).push(winName(e.k))});return w.length?[`Points (${w.length}):`,...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),'']:[]})(),`Errors (${m.errs.length}):`,
   ...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),...((m.viol||[]).length?['',`Rule warnings (${m.viol.length}):`,...m.viol.map(v=>`${subLine(v).replace(/–/g,'-')}: ${name(v.i)} in for ${name(v.o)}. ${v.why.join(' ')}`)]:[]),...((m.fixes||[]).length?['',`Score corrections (${m.fixes.length}):`,...m.fixes.map(f=>`Set ${f.s+1}: ${f.from.us}-${f.from.them} ${RL(f.from.rot,f.from.serve)} changed to ${f.to.us}-${f.to.them} ${RL(f.to.rot,f.to.serve)}`)]:[]),...(sl.length?['',`Subs (${sl.filter(x=>!x.lib).length}):`,...sl.map(x=>`${subLine(x).replace(/–/g,'-')}: ${name(x.i)} in for ${name(x.o)}${x.lib?' (libero replacement)':''}`)]:[])].join('\n')}
 function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
- const live=liveSet(m),setup=`${m.type==='Tournament'||S.day?.rows?.length?dayCard():''}
- <div class="card"><h2>Current match</h2>${(S.day?.rows||[]).some(x=>x.kind==='play')?`<label class="dev">Which match is this?<select id="mPick"><option value="">— pick from today's schedule —</option>${[...S.day.rows].filter(x=>x.kind==='play').sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(x=>`<option value="${x.id}" ${x.mid===m.id?'selected':''}>${esc(fmtT(x.time))} vs ${esc(x.opp||'TBD')}${x.mid&&x.mid!==m.id?' (played)':''}</option>`).join('')}</select></label>`:''}<p>${m.pts.length||m.errs.length?'Saved with this match. When it ends, finish it below to start the next one.':'Fill this in before the first serve. It saves as you type, so just head to the court when ready.'}</p>
-  <div class="mf"><label>Opponent<input type="text" id="mOpp" value="${esc(m.opp)}" placeholder="Team name"></label>
+ const live=liveSet(m),sched=SCHEDT.has(m.type),setup=`
+ <div class="card"><h2>Current match</h2>${sched&&(S.day?.rows||[]).some(x=>x.kind==='play')?`<label class="dev">Which match is this?<select id="mPick"><option value="">— pick from today's schedule —</option>${[...S.day.rows].filter(x=>x.kind==='play').sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(x=>`<option value="${x.id}" ${x.mid===m.id?'selected':''}>${esc(fmtT(x.time))} vs ${esc(x.opp||'TBD')}${x.mid&&x.mid!==m.id?' (played)':''}</option>`).join('')}</select></label>`:''}<p>${m.pts.length||m.errs.length?'Saved with this match. When it ends, finish it below to start the next one.':'Fill this in before the first serve. It saves as you type, so just head to the court when ready.'}</p>
+  <div class="mf"><label>Type<select id="mType">${MTYPES.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Opponent<input type="text" id="mOpp" value="${esc(m.opp)}" placeholder="Team name"></label>
    <label>Opponent on the scoreboard (4 letters)<input type="text" id="mOppS" maxlength="4" value="${esc(m.oppShort||'')}" placeholder="${esc(oppSug(m)||'Them')}"></label>
   <label>Date and time<input type="datetime-local" id="mWhen" value="${esc(m.when)}"></label>
   <label>Event<input type="text" id="mEvent" value="${esc(m.event)}" placeholder="Tournament or gym"></label>
-  <label>Type<select id="mType">${MTYPES.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>Format<select id="mFmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===m.fmt?'selected':''}>${n}</option>`).join('')}</select></label></div>
-  <div class="opts">${m.pts.length||m.errs.length?'<button class="btn" id="mNew">Finish this match and start the next one</button>':'<button class="btn big" data-v="game">Go to the court</button>'}</div></div>`;
+  <div class="opts">${m.pts.length||m.errs.length?'<button class="btn" id="mNew">Finish this match and start the next one</button>':'<button class="btn big" data-v="game">Go to the court</button>'}</div></div>${sched?dayCard():''}`;
  $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${live?thisSet(m)+summary(m,true)+'<h3 class="sechead">Setup</h3>'+setup:setup+summary(m,true)}
  ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}</div>`:''}`)+BACK2;foldMatch(!v&&live)}
 const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">Back to court</button></div>';
@@ -768,7 +783,7 @@ function rowPlan(r,i){const p=r?.plans||[];for(let k=i;k>=0;k--)if(p[k])return p
 function setPlanFor(i){const r=(S.day?.rows||[]).find(x=>x.mid&&x.mid===M().id);return r?rowPlan(r,i):''}
 const linkedRow=()=>(S.day?.rows||[]).find(x=>x.mid&&x.mid===M().id);
 const fmtT=t=>{if(!t)return'';const[h,mi]=t.split(':').map(Number);return`${(h+11)%12+1}:${String(mi).padStart(2,'0')} ${h<12?'am':'pm'}`};
-function pickRow(r){const m=M();(S.day.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});r.mid=m.id;m.opp=r.opp||'';m.type='Tournament';m.when=r.time?today()+'T'+r.time:m.when;m.fmt=r.fmt||'bo3';if(S.day.event)m.event=S.day.event;
+function pickRow(r){const m=M();(S.day.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});r.mid=m.id;m.opp=r.opp||'';if(!SCHEDT.has(m.type))m.type='Tournament';m.when=r.time?today()+'T'+r.time:m.when;m.fmt=r.fmt||'bo3';if(S.day.event)m.event=S.day.event;
  const p0=rowPlan(r,0);if(p0&&!lineupLocked())applyPlan(p0);const g=S.game;if(!g.us&&!g.them)syncDs(g.rot);save()}
 /* ---------- work team (officiating) ---------- */
 const WJOBS=[['line1','Line judge 1'],['line2','Line judge 2'],['score','Scorekeeper'],['lib','Libero tracker'],['board','Scoreboard']];
@@ -788,6 +803,37 @@ function startRow(r){const m=M();if(m.pts.length||m.errs.length){S.matches.unshi
 
 /* ---------- lineup editor ---------- */
 const LIB=new Set(['L','L2']);
+const ROMAN=['I','II','III','IV','V','VI'];
+/* dropdown with preferred players (DS or libero ticks) grouped first */
+function optsPref(sel,blank,skip,pref,lab){const ok=p=>(!p.out&&!(skip&&skip.has(p.id)))||p.id===sel,o=p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>#${esc(p.num)} ${esc(p.name)}${p.out?' (not here)':''}</option>`;
+ const a=S.roster.filter(p=>ok(p)&&pref(p)),b=S.roster.filter(p=>ok(p)&&!pref(p));
+ return(blank?`<option value="">—</option>`:'')+(a.length?`<optgroup label="${lab}">${a.map(o).join('')}</optgroup><optgroup label="Everyone else">${b.map(o).join('')}</optgroup>`:b.map(o).join(''))}
+const roleSkip=k=>new Set(Object.entries(S.roles).filter(([r])=>r!==k&&(LIB.has(k)||LIB.has(r))).map(([,v])=>v));
+const boxSubs=k=>S.subs.filter(r=>r.out===k&&!r.auto&&!r.adhoc);
+function gridBox(k){const i=SPOT.indexOf(k),p=P(S.roles[k]),dr=k==='OH2'?dsRule():null;
+ const subs=boxSubs(k).map(r=>`<div class="gsub">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'} · ${r.when==='always'?'always':r.when}${r.on?' <span class="gst">STARTS</span>':''}</div>`).join('')
+  +(dr?`<div class="gsub">DS swap ⇄ ${P(dr.inp)?'#'+esc(P(dr.inp).num)+' '+esc(P(dr.inp).name):'(pick)'} · front</div>`:'');
+ return`<button class="gbox${i===0?' gsrv':''}${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">${ROMAN[i]}${i===0?' · serves':''}</span><span class="gnum">${p?esc(p.num):'—'}</span><span class="gnm">${p?esc(p.name):'Tap to pick'}</span><span class="gpos">${PABB[k]}</span>${subs}</button>`}
+function libBox(k){const p=P(S.roles[k]),sv=k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'),i=SPOT.indexOf(sv);
+ return`<button class="gbox glib${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">Libero ${k==='L'?1:2}</span><span class="gnum gl">${p?esc(p.num)+' '+esc(p.name):'—'}</span><span class="gpos">${p?(i>=0?`serves for ${ROMAN[i]}${P(S.roles[sv])?' (#'+esc(P(S.roles[sv]).num)+')':''}`:'does not serve'):'Tap to pick'}</span>${boxSubs(k).map(r=>`<span class="gsub">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'}</span>`).join('')}</button>`}
+function sheetGrid(){return`<div class="gnet">NET</div><div class="ggrid">${['S2','M1','OH1'].map(gridBox).join('')}</div><div class="gatk"></div><div class="ggrid">${['OH2','M2','S1'].map(gridBox).join('')}</div>
+ <div class="glibs">${libBox('L')}${libBox('L2')}</div><p class="hint">Roman numerals are the serving order. Tap a box to pick the player and her sub.</p>`}
+function boxPanel(k,lk){const def=ROLES.find(x=>x[0]===k),i=SPOT.indexOf(k),lib=LIB.has(k);
+ const subRows=boxSubs(k).map(r=>`<div class="subrow bsub" data-id="${r.id}">
+   <label>Sub<select data-f="inp" aria-label="Player coming in">${optsPref(r.inp,false,null,p=>lib?p.lib:p.ds,lib?'Liberos':'DS players')}</select></label>
+   ${lib?'':`<label>She plays<select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([w,v])=>`<option value="${w}" ${w===r.when?'selected':''}>${v.replace('when ','')}</option>`).join('')}</select></label>`}
+   ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter here, so this sub does nothing.</p>':''}
+   ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">A DS for an outside goes in only when that outside is in the back row. Pick back row.</p>':''}
+   ${r.when==='back'&&!lib?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> Let ${esc(pnn(S.roles[r.out]))} serve first, then ${esc(pnn(r.inp))} comes in</label>`:''}
+   <div class="subact"><label class="ck"><input type="checkbox" data-f="on" ${r.on?'checked':''}> On court (starts)</label><button class="x" data-delsub="${r.id}" aria-label="Remove sub">× Remove</button></div></div>`).join('');
+ const lsel=lib?`<label>Serves for<select id="${k==='L'?'optLsrv':'optLsrv2'}">${[...SPOT.map((s,j)=>[s,`${ROMAN[j]} · ${P(S.roles[s])?'#'+P(S.roles[s]).num+' '+P(S.roles[s]).name:'(empty)'}`]),['none','Nobody']].map(([v,n])=>`<option value="${v}" ${v===(k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'))?'selected':''}>${n}</option>`).join('')}</select></label>`:'';
+ return`<div class="bpan" role="dialog" aria-label="${esc(def[1])}"><div class="bpbox"><div class="dhead"><b>${lib?def[1]:ROMAN[i]+' · '+esc(def[1].replace(/^\d · /,''))}</b><button class="x" data-boxclose="1" aria-label="Close">×</button></div>
+ <p class="bpd">${esc(def[2])}</p><fieldset class="lkf" ${lk?'disabled':''}>
+ <label>${lib?'Libero':'Starter'}<select data-role="${k}">${lib?optsPref(S.roles[k],true,roleSkip(k),p=>p.lib,'Liberos'):opts(S.roles[k],true,roleSkip(k))}</select></label>${lsel}
+ <div class="bph">${lib?'Libero replacement for this libero':'Subs for this spot'}</div>${subRows||'<p class="hint">None planned.</p>'}
+ <button class="btn add" data-addsub="${k}">+ Add a sub for this spot</button>
+ ${k==='OH2'?dsBox():''}</fieldset>
+ <button class="btn big bpdone" data-boxclose="1">Done</button></div></div>`}
 function dsBox(){const r=dsRule(),six=new Set(SPOT.map(k=>S.roles[k]).concat([S.roles.L,S.roles.L2]));
  return `<div class="dsbox"><label class="ck"><input type="checkbox" id="ds5on" ${r?'checked':''}> Spot 5 is a DS (back row only)</label>
  ${r?`<label>Front-row outside who swaps in<select id="ds5oh">${opts(r.inp,true,six)}</select></label>
@@ -818,7 +864,7 @@ function matchSum(k){const m=M(),rows=S.day?.rows||[];
  if(k==="m_Today's schedule"){const pl=rows.filter(x=>x.kind==='play'),wk=rows.filter(x=>x.kind==='work'),nx=[...pl].filter(x=>!x.mid).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))[0];return rows.length?`${pl.length} ${pl.length===1?'match':'matches'}${wk.length?', '+wk.length+' work':''}${nx?' · next: '+fmtT(nx.time)+' vs '+(nx.opp||'TBD'):''}`:'No rows yet'}
  if(k==='m_Current match')return[m.opp?'vs '+m.opp:'No opponent yet',m.when?fmtWhen(m.when):'',FMT[m.fmt]?.[0]].filter(Boolean).join(' · ');
  if(k==='m_Past matches')return`${S.matches.length} saved`;return''}
-function matchNeeds(k){const m=M();if(k==="m_Today's schedule")return m.type==='Tournament'&&!(S.day?.rows||[]).some(x=>x.kind==='play');if(k==='m_Current match')return!m.opp&&!m.pts.length;return false}
+function matchNeeds(k){const m=M();if(k==="m_Today's schedule")return SCHEDT.has(m.type)&&!(S.day?.rows||[]).some(x=>x.kind==='play');if(k==='m_Current match')return!m.opp&&!m.pts.length;return false}
 function liveSet(m){return!m.over&&!curSet()?.win&&m.pts.some(x=>x.s===m.set&&!x.fix)}
 const STX={so:['Side-out %','When they serve, how often we win the rally (and get the serve back). It is the number one in-match stat for most club coaches. Around 55–60% is solid at 14U. Low? Look at serve receive and first-ball attacks.'],
  ps:['Point-scoring %','When we serve, how often we win the rally. Around 35–45% is typical. Low? Check serve errors and our defense and transition.'],
@@ -854,7 +900,7 @@ function renderSetup(){
  const here=S.roster.filter(p=>!p.out),gone=S.roster.filter(p=>p.out);
  const rosterCard=`<div class="card"><h2>Team and who's here</h2><p>Untick <b>Here</b> for anyone missing today (injured, sick, away). They drop out of the lineup and sub choices until you tick them again. <b>Short</b> is the name inside the circles, 4 letters at most so every name is the same size. Leave it blank to use the first 4 letters, or type your own (like Avry). Tick <b>DS</b> for a back-row-only player and the Game screen warns you when she rotates to the front row.</p>
   <p class="here">Here today: <b>${here.length}</b> of ${S.roster.length}${gone.length?` · Not here: ${esc(gone.map(p=>p.name).join(', '))}`:''}</p>
-  <table><thead><tr><th>Here</th><th>#</th><th>Name</th><th>Short</th><th>DS</th><th></th></tr></thead><tbody>${[...S.roster].sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999)).map(p=>`<tr data-id="${esc(p.id)}" class="${p.out?'outrow':''}"><td><input type="checkbox" class="dsb" data-f="here" ${p.out?'':'checked'} aria-label="Here today"></td><td><input class="num" type="text" inputmode="numeric" data-f="num" value="${esc(p.num)}" aria-label="Number"></td><td><input type="text" data-f="name" value="${esc(p.name)}" aria-label="Name"></td><td><input class="short" type="text" data-f="short" maxlength="4" value="${esc(p.short||'')}" placeholder="${esc(sugShort(p))}" aria-label="Short name in circles"></td><td><input type="checkbox" class="dsb" data-f="ds" ${p.ds?'checked':''} aria-label="Defensive specialist: warn when in front row"></td><td><button class="x" data-delp="${esc(p.id)}" aria-label="Remove player from team">×</button></td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>Here</th><th>#</th><th>Name</th><th>Short</th><th>DS</th><th>L</th><th></th></tr></thead><tbody>${[...S.roster].sort((a,b)=>(parseInt(a.num)||999)-(parseInt(b.num)||999)).map(p=>`<tr data-id="${esc(p.id)}" class="${p.out?'outrow':''}"><td><input type="checkbox" class="dsb" data-f="here" ${p.out?'':'checked'} aria-label="Here today"></td><td><input class="num" type="text" inputmode="numeric" data-f="num" value="${esc(p.num)}" aria-label="Number"></td><td><input type="text" data-f="name" value="${esc(p.name)}" aria-label="Name"></td><td><input class="short" type="text" data-f="short" maxlength="4" value="${esc(p.short||'')}" placeholder="${esc(sugShort(p))}" aria-label="Short name in circles"></td><td><input type="checkbox" class="dsb" data-f="ds" ${p.ds?'checked':''} aria-label="Defensive specialist: warn when in front row"></td><td><input type="checkbox" class="dsb" data-f="lib" ${p.lib?'checked':''} aria-label="Plays libero: listed first for libero spots"></td><td><button class="x" data-delp="${esc(p.id)}" aria-label="Remove player from team">×</button></td></tr>`).join('')}</tbody></table>
   <details class="qa"><summary>+ Add several players at once (tap to open)</summary><p class="lnote">One player per line, number then name, like <b>11 Harmony</b>. You can paste a list.</p><textarea id="qaText" rows="6" placeholder="1 Avery&#10;2 Sophia&#10;4 Em"></textarea><button class="btn add" id="qaGo">Add these players</button></details>
   <div class="opts"><button class="btn add" id="addP">Add a player</button>${gone.length?'<button class="btn add" id="allHere">Mark everyone here</button>':''}</div></div>`;
  const pls=S.plans||[];
@@ -865,14 +911,15 @@ function renderSetup(){
   ${cp?`<div class="pls">${esc(planSum(cp))}</div>`:''}<p class="plnote">Edits below save to <b>${esc(cp?.name||'')}</b>.${lk?' Switching plans is off during a set.':''}</p>
   ${miss.length?`<p class="warn">${esc(miss.map(pname).join(', '))} not here today</p>`:''}
   <div class="plbtns"><button class="btn" id="shOpen">Lineup sheet</button>${S.ui?.ren?'<span></span>':'<button class="btn" id="plRen">Rename</button>'}${pls.length>1?'<button class="btn" id="plDel">Delete</button>':'<span></span>'}</div></div>`;
- $('setupWrap').innerHTML=rosterCard+planCard+`
- <div class="card"><h2>Starting lineup</h2>${lk?`<p class="lockn">Locked during set ${M().set+1} so a mis-tap can't move players. It unlocks between sets. <button class="btn" id="lkEdit">Edit</button></p>`:''}<p>In serving order.</p><fieldset class="lkf" ${lk?'disabled':''}>
+ const bk=S.ui?.box&&!S.ui?.listv&&(SPOT.includes(S.ui.box)||LIB.has(S.ui.box))?S.ui.box:null;
+ $('setupWrap').innerHTML=(bk?boxPanel(bk,lk):'')+rosterCard+planCard+`
+ <div class="card"><h2>Starting lineup</h2>${lk?`<p class="lockn">Locked during set ${M().set+1} so a mis-tap can't move players. It unlocks between sets. <button class="btn" id="lkEdit">Edit</button></p>`:''}${S.ui?.listv?'':sheetGrid()}<button class="linkb" id="lvTog">${S.ui?.listv?'Back to sheet view':'List view'}</button>${S.ui?.listv?'':''}<fieldset class="lkf" ${lk?'disabled':''} ${S.ui?.listv?'':'style="display:none"'}><p>In serving order.</p>
   <div class="roles">${ROLES.map(([k,t,d])=>`<label><b>${t} <small>${k}</small></b><span>${d}</span><select data-role="${k}">${opts(S.roles[k],true,new Set(Object.entries(S.roles).filter(([r])=>r!==k&&(LIB.has(k)||LIB.has(r))).map(([,v])=>v)))}</select></label>${k==='OH2'?dsBox():''}`).join('')}</div>
   <div class="opts" style="margin-top:12px">${[['optLsrv','Libero 1 serves for',S.lsrv||'M1'],...(S.roles.L2?[['optLsrv2','Libero 2 serves for',S.lsrv2||'none']]:[])].map(([id,lab,val])=>`<label>${lab}<select id="${id}">${[...SPOT.map((k,i)=>[k,`${i+1} · ${P(S.roles[k])?'#'+P(S.roles[k]).num+' '+P(S.roles[k]).name:'(empty)'} (serves R${i+1})`]),['none','Nobody']].map(([v,n])=>`<option value="${v}" ${v===val?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>
   ${S.roles.L2&&S.lsrv2&&S.lsrv2!=='none'&&S.lsrv2===(S.lsrv||'M1')?'<p class="warn">Both liberos are set to serve for the same player. Libero 1 will serve there.</p>':''}
   <p class="lnote">USAV: a libero may serve in only one spot in the serving order per set, and only one libero is on court at a time. You can change who serves between sets. If you want both liberos to serve, check with the referee first.</p>
   </fieldset>${dup.length?`<p class="warn">Check: ${esc(dup.join('; '))}.</p>`:''}</div>
- <div class="card"><h2>Planned subs</h2><p>Set them up now and leave them off. Flip one on from the Game screen when you make the change, and the court shows the sub with a red ring.</p>
+ <div class="card"${S.ui?.listv?'':' style="display:none"'}><h2>Planned subs</h2><p>Set them up now and leave them off. Flip one on from the Game screen when you make the change, and the court shows the sub with a red ring.</p>
   <div id="subList">${S.subs.filter(r=>!r.auto).map(r=>`<div class="subrow" data-id="${r.id}">
    <select data-f="inp" aria-label="Player coming in">${opts(r.inp)}</select>
    <select data-f="out" aria-label="Replaces role">${ROLES.map(([k])=>`<option value="${k}" ${k===r.out?'selected':''}>for ${esc(pnn(S.roles[k]))} (${k})</option>`).join('')}</select>
@@ -899,7 +946,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.30.1</p>`;
+ <p class="ver">App version 0.31</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -915,6 +962,7 @@ $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn
  else if(t.id==='cfTeam'){S.cfg=S.cfg||{};S.cfg.team=t.value.trim()}
   else if(t.id==='cfLarge'){S.cfg=S.cfg||{};S.cfg.large=t.checked;applyLook()}
  else if(t.dataset.f==='ds'){const p=P(t.closest('tr').dataset.id);p.ds=t.checked;delete p.dsAuto}
+ else if(t.dataset.f==='lib'){const p=P(t.closest('tr').dataset.id);if(t.checked)p.lib=true;else delete p.lib}
  else if(t.dataset.f==='here'){P(t.closest('tr').dataset.id).out=!t.checked}
  else if(t.closest('tr[data-id]')||t.id==='qaText'){return}
  else if(t.id==='optLsrv')S.lsrv=t.value;
@@ -929,6 +977,10 @@ $('setupWrap').addEventListener('focusout',e=>{if(e.target.closest('tr[data-id]'
 $('setupWrap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ck){S.ui=S.ui||{};S.ui.open=S.ui.open||{};S.ui.open[b.dataset.ck]=!S.ui.open[b.dataset.ck];save();b.closest('.card').classList.toggle('shut');b.setAttribute('aria-expanded',String(!!S.ui.open[b.dataset.ck]));return}
  if(b.id==='shOpen')return openSheet();
+ if(b.dataset.box){S.ui=S.ui||{};S.ui.box=b.dataset.box;renderSetup();return}
+ if(b.dataset.boxclose){S.ui.box=null;renderSetup();return}
+ if(b.id==='lvTog'){S.ui=S.ui||{};S.ui.listv=!S.ui.listv;S.ui.box=null;save();renderSetup();return}
+ if(b.dataset.addsub){const k=b.dataset.addsub;S.subs.push({id:'s'+Date.now(),out:k,inp:'',when:['S1','S2'].includes(k)?'front':LIB.has(k)?'always':'back',on:false});save();renderSetup();return}
  const two=(txt)=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=txt;return false};
  if(b.id==='plNew'){S.plans=S.plans||[];const used=new Set(S.plans.map(x=>x.name));let c=0;while(used.has('Plan '+String.fromCharCode(65+c))&&c<25)c++;const nm='Plan '+String.fromCharCode(65+c);
   const pl={id:'pl'+Date.now(),name:nm,...planSnap()};S.plans.push(pl);S.curPlan=pl.id;S.ui=S.ui||{};S.ui.open=S.ui.open||{};S.ui.open.lineup=true;save();renderSetup();return toast(`${nm} is a copy. Change the lineup below and it saves to ${nm}.`)}
@@ -1089,7 +1141,7 @@ async function sync(){try{
  if(snap.exists){const d=snap.data();if(d&&d.v===1&&(d.saved||0)>(S.saved||0)){S=JSON.parse(JSON.stringify(d));fix();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}show(location.hash.slice(1)||'game')}}
  dbRef=ref;if(!snap.exists||(snap.data()?.saved||0)<(S.saved||0))save()}catch(e){}}
 
-function fix(){try{if(S.roster)ensurePlans()}catch(e){}(S.subs||[]).forEach(r=>{if(r.id==='ds5'&&r.sf===undefined)r.sf=true;if(dsOH(r)&&r.when==='front')r.when='back'});if(!S.match)S.match=newMatch();if(!S.match.subsLog)S.match.subsLog=[];if(!S.match.wins)S.match.wins=[];if(!S.matches)S.matches=[];const c=S.match.sets[S.match.set];if(c&&!c.win){c.us=S.game.us;c.them=S.game.them}}
+function fix(){if(S.ui)delete S.ui.box;try{if(S.roster)ensurePlans()}catch(e){}(S.subs||[]).forEach(r=>{if(r.id==='ds5'&&r.sf===undefined)r.sf=true;if(dsOH(r)&&r.when==='front')r.when='back'});if(!S.match)S.match=newMatch();if(!S.match.subsLog)S.match.subsLog=[];if(!S.match.wins)S.match.wins=[];if(!S.matches)S.matches=[];const c=S.match.sets[S.match.set];if(c&&!c.win){c.us=S.game.us;c.them=S.game.them}}
 /* stay upright: iOS web apps can't lock rotation, so when the phone turns sideways we turn the page back */
 function applyLook(){const h=document.documentElement,th=S.cfg?.theme||'auto';h.style.colorScheme=th==='auto'?'light dark':th;h.classList.toggle('large',!!S.cfg?.large)}
 function applyUp(){const h=document.documentElement,on=!!S.cfg?.upright&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;
