@@ -709,7 +709,7 @@ $('matchWrap').addEventListener('change',()=>setTimeout(refreshMatchHeads,0));$(
 $('stDlg').addEventListener('click',e=>{if(e.target.id==='stDlg'||e.target.closest('#stX'))$('stDlg').hidden=true});
 $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.stat){const x=STX[b.dataset.stat];$('stT').textContent=x[0];$('stBody').textContent=x[1];$('stDlg').hidden=false;return}
- if(b.dataset.mk){const c=b.closest('.card'),now=c.classList.toggle('shut');S.ui=S.ui||{};S.ui.mopen=S.ui.mopen||{};S.ui.mopen[b.dataset.mk]=!now;b.setAttribute('aria-expanded',String(!now));save();return}
+ if(b.dataset.mk){const c=b.closest('.card'),now=c.classList.toggle('shut');S.ui=S.ui||{};if(SETUPK.has(b.dataset.mk)&&!viewId&&liveSet(M())){const lk=M().id+'|'+M().set;if(S.ui.mlive?.lk!==lk)S.ui.mlive={lk};S.ui.mlive[b.dataset.mk]=!now;b.setAttribute('aria-expanded',String(!now));save();return}S.ui.mopen=S.ui.mopen||{};S.ui.mopen[b.dataset.mk]=!now;b.setAttribute('aria-expanded',String(!now));save();return}
  if(b.dataset.view){viewId=b.dataset.view;viewSet='all';renderMatch();scrollTo(0,0);$('matchWrap').parentElement.scrollTop=0;return}
  if(b.dataset.wtab){const[id,s]=b.dataset.wtab.split('|');S.ui=S.ui||{};S.ui.wtab=S.ui.wtab||{};S.ui.wtab[id]=+s;save();return renderMatch()}
  if(b.dataset.wshare){const r=S.day.rows.find(x=>x.id===b.dataset.wshare),t=workText(r);if(navigator.share&&!window.claude?.use){try{await navigator.share({title:'Work team',text:t});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into the team chat.')}catch(e){toast('Copy was blocked on this device.')}return}
@@ -838,9 +838,10 @@ function thisSet(m){const s=m.set,P2=m.pts.filter(x=>x.s===s&&!x.fix),rec=P2.fil
  <button class="stile wide" data-stat="rot"><span class="sl">Rotation +/− <i>ⓘ</i></span><span class="rstrip">${rot.map(([r,w,l])=>`<span class="rc${worst&&worst[0]===r&&w-l<0?' bad':''}${w+l?'':' none'}"><small>R${r}</small><b>${w+l?(w-l>0?'+':'')+(w-l):'–'}</b><small>${w}–${l}</small></span>`).join('')}</span></button>
  <button class="stile wide" data-stat="fp"><span class="sl">Free points <i>ⓘ</i></span><span class="fprow"><span><b class="neg">${E.length}</b><small>given away (our errors)</small></span><span><b class="pos">${W.length}</b><small>earned (kills, aces…)</small></span></span></button>
  <button class="stile wide" data-stat="top"><span class="sl">Top players this set <i>ⓘ</i></span><span class="tops"><span><small>Points</small>${cnt(W).map(([p,n])=>`<div>${esc(nm(p))} <b>${n}</b></div>`).join('')||'<div class="none">—</div>'}</span><span><small>Errors</small>${cnt(E).map(([p,n])=>`<div>${esc(nm(p))} <b>${n}</b></div>`).join('')||'<div class="none">—</div>'}</span></span></button></div>`}
+const SETUPK=new Set(['m_Current match',"m_Today's schedule"]);
 function foldMatch(live){const open=S.ui?.mopen||{};
  $('matchWrap').querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>h2');if(!h)return;const k=MKEY(h.textContent);if(!k)return;
-  const need=matchNeeds(k),isOpen=live&&(k==='m_Current match'||k==="m_Today's schedule")?false:k in open?open[k]:(!!MDEF[k]||need),b=document.createElement('button');b.className='cardh';b.dataset.mk=k;b.setAttribute('aria-expanded',String(isOpen));const sm=matchSum(k);
+  const need=matchNeeds(k),lk=M().id+'|'+M().set,isOpen=live&&SETUPK.has(k)?!!(S.ui?.mlive?.lk===lk&&S.ui.mlive[k]):k in open?open[k]:(!!MDEF[k]||need),b=document.createElement('button');b.className='cardh';b.dataset.mk=k;b.setAttribute('aria-expanded',String(isOpen));const sm=matchSum(k);
   b.innerHTML=`<span class="ct">${esc(h.textContent)}${need?' <span class="cfill">Fill this in</span>':''}</span><span class="chev" aria-hidden="true">▾</span>${sm?`<span class="cs">${esc(sm)}</span>`:''}`;
   h.replaceWith(b);if(need)c.classList.add('fillme');if(!isOpen)c.classList.add('shut')})}
 function refreshMatchHeads(){$('matchWrap').querySelectorAll('.cardh[data-mk]').forEach(b=>{const k=b.dataset.mk,need=matchNeeds(k),sm=matchSum(k),c=b.closest('.card'),ct=b.querySelector('.ct');
@@ -898,7 +899,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.30</p>`;
+ <p class="ver">App version 0.30.1</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
