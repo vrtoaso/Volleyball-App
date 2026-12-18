@@ -376,18 +376,27 @@ function lines(o){const p=P(o.pid);const n=sname(p),num=p?p.num:'';
 /* ---------- SVG court ---------- */
 function q2c(a,m,b){const q=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2];return q}
 function svgCourt(kind,rot,big){
- const R=resolve(kind,rot),H=R.H,r=15,fs=big?[7.4,8.8]:[7,8];
+ const R=resolve(kind,rot),H=R.H,r=15,fs=big?[7.4,8.8]:[7,8];const CK=big?1.2:1;let ARR=R.t.arr;
+ if(big){/* bigger circles: push apart players that would overlap (stacks), arrows follow */
+  const K=CK,need=2*r*K*1.12,ks=Object.keys(R.out),orig={},moved=new Set();ks.forEach(k=>orig[k]=[R.out[k].x,R.out[k].y]);
+  const near=(a,b)=>Math.hypot(orig[a][0]-orig[b][0],orig[a][1]-orig[b][1])<need,seen=new Set();
+  for(const k0 of ks){if(seen.has(k0))continue;const g=[k0];seen.add(k0);for(let i=0;i<g.length;i++)for(const k of ks)if(!seen.has(k)&&near(g[i],k)){seen.add(k);g.push(k)}
+   if(g.length<2)continue;const cx=g.reduce((s,k)=>s+orig[k][0],0)/g.length,cy=g.reduce((s,k)=>s+orig[k][1],0)/g.length;
+   g.forEach(k=>{R.out[k]={...R.out[k]};moved.add(k)});
+   const md=()=>{let m=1e9;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=R.out[g[i]],b=R.out[g[j]];m=Math.min(m,Math.hypot(a.x-b.x,a.y-b.y))}return m};
+   for(let f=1;f<4&&md()<need;f+=.05)g.forEach(k=>{const[x,y]=orig[k];R.out[k].x=Math.max(12+r*K,Math.min(208-r*K,cx+(x-cx)*f));R.out[k].y=Math.max(16+r*K*.8,Math.min(16+H-4,cy+(y-cy)*f))})}
+  if(moved.size)ARR=ARR.map(([k,a,m,b])=>{const o=[...moved].find(q=>Math.hypot(orig[q][0]-a[0],orig[q][1]-a[1])<4);return o?[k,[R.out[o].x,R.out[o].y],m,b]:[k,a,m,b]})}
  let s=`<svg viewBox="0 2 220 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${kind==='serve'?'Serving':'Serve receive'} ${rot}">`;
  s+=`<rect x="12" y="16" width="196" height="${H}" fill="#fff" stroke="#0f172a" stroke-width="2"/>`;
  s+=`<line x1="12" x2="208" y1="${16+H/3}" y2="${16+H/3}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>`;
  s+=`<line x1="6" x2="214" y1="16" y2="16" stroke="#0f172a" stroke-width="4"/><text x="110" y="11" text-anchor="middle" font-size="7.5" font-weight="800" fill="#475569">NET</text>`;
- for(const [k,a,m,b] of R.t.arr){const q=q2c(a,m,b),c=ARC[k]||'#475569';
+ for(const [k,a,m,b] of ARR){const q=q2c(a,m,b),c=ARC[k]||'#475569';
   const ang=Math.atan2(b[1]-q[1],b[0]-q[0]),L=6,w=3.2;
   const tip=[b[0]+Math.cos(ang)*2,b[1]+Math.sin(ang)*2];
   const p1=[tip[0]-L*Math.cos(ang)+w*Math.sin(ang),tip[1]-L*Math.sin(ang)-w*Math.cos(ang)],p2=[tip[0]-L*Math.cos(ang)-w*Math.sin(ang),tip[1]-L*Math.sin(ang)+w*Math.cos(ang)];
   s+=`<path d="M${a} Q${q} ${b}" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="3.5 2.5"/><path d="M${tip} L${p1} L${p2}Z" fill="${c}"/>`}
  for(const k in R.out){const o=R.out[k],[st,fl]=STY[o.st||k],t=lines(o);
-  s+=big?`<g data-k="${k}" class="tap">`:`<g>`;
+  s+=big?`<g data-k="${k}" class="tap" transform="translate(${o.x} ${o.y}) scale(${CK}) translate(${-o.x} ${-o.y})">`:`<g>`;
   if(o.sub)s+=`<circle cx="${o.x}" cy="${o.y}" r="${r+3}" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="3 2"/>`;
   s+=`<circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="1.7"/>`;
   const cap=big?(S.cfg?.large?14:12.5):11,big2=t.under!=null;
@@ -845,7 +854,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.26.1</p>`;
+ <p class="ver">App version 0.27</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
