@@ -273,6 +273,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .subw .subbtns{flex:1 0 100%;display:flex;flex-wrap:nowrap;gap:6px;margin:0}
 .subw .subbtns .btn{flex:1 1 0;min-width:0;min-height:38px;font-size:16px;padding:2px 6px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subw .subbtns .skip{flex:0 0 auto;padding:2px 12px}
+.subw.now.opt{border-style:dashed;border-width:2px;background:light-dark(#fff1f2,#2a0e14)}.subw.now:not(.opt){border-width:3px}
 </style>
 </head>
 <body>
@@ -372,7 +373,7 @@ function inReminders(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.va
  S.subs.filter(planIn).forEach(r=>{if(oc[r.out]!==S.roles[r.out]||on.has(r.inp))return;(groups[r.out]=groups[r.out]||[]).push(r)});
  return Object.entries(groups).map(([role,rs])=>{const st=S.roles[role],now=rs.filter(r=>dueAt(r,g.rot,g.serve)&&!r.skip),soon=rs.filter(r=>!dueAt(r,g.rot,g.serve)&&dueAt(r,nx,true)&&!(r.sf&&r.when==='back'));
   const after=rs.filter(r=>r.sf&&r.when==='back'&&rowOf(role,g.rot)==='back'&&!dueAt(r,g.rot,g.serve)&&!r.skip);
-  if(now.length)return`<div class="subw now"><span class="subt">Sub now${now.length>1?'':`: <b>${esc(pnn(now[0].inp))}</b>`} in for <b>${esc(pnn(st))}</b></span><span class="subbtns">${now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${now.length>1?esc(pnn(r.inp)):'Do it'}</button>`).join('')}<button class="btn skip" data-skip="${role}">Skip</button></span></div>`;
+  if(now.length)return`<div class="subw now opt"><span class="subt">Planned sub${now.length>1?'':`: <b>${esc(pnn(now[0].inp))}</b>`} in for <b>${esc(pnn(st))}</b></span><span class="subbtns">${now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${now.length>1?esc(pnn(r.inp)):'Do it'}</button>`).join('')}<button class="btn skip" data-skip="${role}">Skip</button></span></div>`;
   if(after.length)return`<div class="subw soon">After <b>${esc(pnn(st))}</b> serves: <b>${after.map(r=>esc(pnn(r.inp))).join(' or ')}</b> comes in</div>`;
   if(soon.length)return`<div class="subw soon">Next rotation: <b>${soon.map(r=>esc(pnn(r.inp))).join(' or ')}</b> in for <b>${esc(pnn(st))}</b></div>`;
   if(rs.some(r=>r.sf&&r.when==='back'&&rowOf(role,nx)==='back'&&rowOf(role,g.rot)!=='back'))return`<div class="subw soon">Next rotation <b>${esc(pnn(st))}</b> serves, then ${rs.map(r=>esc(pnn(r.inp))).join(' or ')} comes in</div>`;return''}).join('')}
@@ -489,7 +490,7 @@ function renderGame(){
    return`<div class="subw now">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b><button class="btn" data-done="${r.id}">Done</button></div>`}
   if(rowOf(r.out,g.rot)!==r.when)return`<div class="subw now">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b><button class="btn" data-done="${r.id}">Done</button></div>`;
   if(rowOf(r.out,nx)!==r.when)return`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> back in for <b>${esc(pnn(r.inp))}</b></div>`;return''}).join(''));
- const warn=done||m.over?'':(peek?'':inReminders())+sw+(dsw.length&&!peek?`<div class="warn">Sub needed: ${esc(dsw.join(', '))} ${dsw.length>1?'are':'is'} ticked DS on the roster and in the front row this rotation. <span class="hint">Not a DS? Untick DS in Lineup › Team and who's here.</span></div>`:'');
+ const warn=done||m.over?'':sw+(peek?'':inReminders())+(dsw.length&&!peek?`<div class="warn">Sub needed: ${esc(dsw.join(', '))} ${dsw.length>1?'are':'is'} ticked DS on the roster and in the front row this rotation. <span class="hint">Not a DS? Untick DS in Lineup › Team and who's here.</span></div>`:'');
  const who=lsv+(vs&&R.srv?`<div class="srv">Server: <b>${esc(pname(R.srv.pid))}</b></div>`:`<div class="srv">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
  const np=m.pts.filter(x=>x.s===m.set).length;const whoS=vs&&R.srv?`Server: <b>${esc(pname(R.srv.pid))}</b>${vs&&R.out.L.lout?' (libero out)':so?` (libero, for ${esc(pname(so.forPid))})`:''}`:`Setter: <b>${esc(pname(R.out.S.pid))}</b>`;
  $('gL').innerHTML=`<div class="rot">${peek?'Preview':'Live'}</div>
@@ -985,7 +986,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.34.3</p>`;
+ <p class="ver">App version 0.34.4</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
