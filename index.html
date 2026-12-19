@@ -493,7 +493,7 @@ function renderGame(){
   <div class="turn">Turn your phone sideways for a bigger court</div>`;
  const active=S.subs.filter(r=>P(r.inp)&&!P(r.inp).out&&r.inp!==S.roles[r.out]&&(!r.adhoc||r.on)&&!(r.out==='L'||r.out==='L2'?false:Object.values(occ()).includes(r.inp)&&!r.on));
  const next=m.set+1;
- const banner=m.over?`<div class="ban"><b>${m.sets.some(s=>s.win==='early')?'Match ended early':'Match over'}: ${w>l?'we won':w<l?'we lost':'even'} ${w}–${l} in sets${m.sets.some(s=>s.win==='early')?` (${m.sets.filter(s=>s.us||s.them).map(s=>s.us+'–'+s.them).join(', ')})`:''}</b><div class="row2"><button class="btn" data-v="match">See the summary</button><button class="btn big" id="gNew">Start a new match</button></div><div class="hint">Ended by mistake? ↶ Undo reopens it.</div></div>`
+ const banner=m.over?`<div class="ban"><b>${m.sets[m.set]&&m.sets[m.set].win==='early'?'Match ended early':'Match over'}: ${w+l===0?'no sets finished':`${w>l?'we won':w<l?'we lost':'even'} ${w}–${l} in sets`}${setsTxt(m)?` (${esc(setsTxt(m))})`:''}</b>${m.sets.some(s=>s.win==='early')?'<div class="hint">A set that ended early doesn\'t count as won or lost.</div>':''}<div class="row2"><button class="btn" data-v="match">See the summary</button><button class="btn big" id="gNew">Start a new match</button></div><div class="hint">Ended by mistake? ↶ Undo reopens it.</div></div>`
   :done?`<div class="ban"><b>Set ${m.set+1} ${c.win==='early'?'ended early':c.win==='us'?'won':'lost'} ${c.us}–${c.them}</b>
    <div class="row2"><select id="nsSrv" aria-label="Next set we start"><option value="1">We serve</option><option value="0" ${S.start.serve?'':'selected'}>We receive</option></select>
    <select id="nsRot" aria-label="Next set rotation">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===S.start.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></div>
@@ -545,7 +545,7 @@ function openFix(){const g=S.game,o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+
  <label>Rotation<select id="fxR">${o(1,6,g.rot)}</select></label><label>We are<select id="fxS"><option value="1" ${g.serve?'selected':''}>Serving</option><option value="0" ${g.serve?'':'selected'}>Receiving</option></select></label></div>
  <div id="fxQ"></div><button class="btn big" id="fxGo">Review change</button>
  ${curSet().win||M().over?'':`<h4 style="margin:16px 0 4px">Out of time?</h4><p class="hint">Ends the set at ${g.us}–${g.them} and marks it "ended early". It doesn't count as a set won or lost. Stats stay. Undo reverses it.</p>
- <div class="row2"><button class="btn" id="fxEnd">End set now</button><button class="btn" id="fxEndM">End set and match</button></div>`}
+ <div class="row2">${g.us+g.them?'<button class="btn" id="fxEnd">End set now</button>':''}<button class="btn" id="fxEndM">${g.us+g.them?'End set and match':'End the match'}</button></div>`}
  ${M().over?'<p class="hint" style="margin-top:14px">This match is over. ↶ Undo on the Game screen reopens it.</p>':''}
  <h4 style="margin:16px 0 4px">Start over</h4><p class="hint">Save keeps this match in Past matches. Throw away deletes it (good for tests).</p>
  <div class="row2"><button class="btn" id="fxNew">Save and start a new match</button><button class="btn" id="fxDrop">Throw away this match</button></div>`;$('fxDlg').hidden=false}
@@ -556,7 +556,7 @@ $('fxDlg').addEventListener('click',e=>{const b=e.target.closest('button'),g=S.g
  if(b?.id==='fxNew'||b?.id==='fxDrop'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to confirm';return}
   const had=freshMatch(b.id==='fxNew');$('fxDlg').hidden=true;renderGame();return toast(b.id==='fxDrop'?'Match thrown away. New match ready.':had?'Saved to Past matches. New match ready.':'New match ready.')}
  if(b?.id==='fxEnd'||b?.id==='fxEndM'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to confirm';return}
-  const c=curSet(),all=b.id==='fxEndM';push();c.us=g.us;c.them=g.them;c.win='early';(m.fixes=m.fixes||[]).push({t:Date.now(),s:m.set,end:all?'match':'set',at:[g.us,g.them]});
+  const c=curSet(),all=b.id==='fxEndM';push();c.us=g.us;c.them=g.them;if(g.us+g.them||!all)c.win='early';(m.fixes=m.fixes||[]).push({t:Date.now(),s:m.set,end:all?'match':'set',at:[g.us,g.them]});
   const f=FMT[m.fmt],[w,l]=setsWon(m);m.over=all||!f[1]||(f[2]?(w>=f[2]||l>=f[2]):false)||m.set>=f[1].length-1;if(!f[1]&&!all)m.over=false;
   $('fxDlg').hidden=true;peek=0;save();renderGame();toast(all?'Match ended':'Set '+(m.set+1)+' ended early at '+g.us+'–'+g.them);return}
  if(b?.id!=='fxGo')return;const v=fixVals(),d=x=>`${x.us}–${x.them}, ${RL(x.rot,x.serve)}`,cur={us:g.us,them:g.them,rot:g.rot,serve:g.serve};
@@ -674,7 +674,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('errDlg').hidden
 /* ---------- match tab ---------- */
 let viewId=null;
 function fmtWhen(s){if(!s)return'';const d=new Date(s);return isNaN(d)?s:d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
-function result(m){const [w,l]=setsWon(m),sc=m.sets.filter(s=>s.us||s.them).map(s=>`${s.us}–${s.them}`).join(', ');
+function setLab(s){return s.win==='early'?`${s.us}–${s.them} ended early`:`${s.us}–${s.them}`}
+function setsTxt(m){return m.sets.filter(s=>s.us||s.them||s.win==='early').map(setLab).join(', ')}
+function result(m){const [w,l]=setsWon(m),sc=setsTxt(m);
  return (m.over?(w>l?`Won ${w}–${l}`:w<l?`Lost ${w}–${l}`:`Split ${w}–${l}`):`In progress, sets ${w}–${l}`)+(sc?` (${sc})`:'')}
 let viewSet='all';
 function ptable(title,list,KEYS,nm,empty){const name=id=>{const p=P(id);return p?`#${p.num} ${p.name}`:'Removed player'};
@@ -695,7 +697,7 @@ function summary(m0,live){const m=fset(m0);
  return `<div class="card"><h2>${m.opp?'vs '+esc(m.opp):'Match'}${live?' (current)':''}</h2>
  <p>${esc([m.type,m.event,fmtWhen(m.when)].filter(Boolean).join(' · '))}</p>
  <div class="result">${esc(result(m0))}</div>
- ${m0.sets.length>1?`<div class="chips setf">${[['all','Whole match'],...m0.sets.map((x,i)=>[String(i),`Set ${i+1}${x.us||x.them?' ('+x.us+'–'+x.them+')':''}`])].map(([k,n])=>`<button class="chip" data-vset="${k}" aria-pressed="${viewSet===k}">${n}</button>`).join('')}</div>`:''}
+ ${m0.sets.length>1?`<div class="chips setf">${[['all','Whole match'],...m0.sets.map((x,i)=>[String(i),`Set ${i+1}${x.us||x.them||x.win==='early'?' ('+setLab(x)+')':''}`])].map(([k,n])=>`<button class="chip" data-vset="${k}" aria-pressed="${viewSet===k}">${n}</button>`).join('')}</div>`:''}
  <div class="opts"><button class="btn big" data-spdf="${m.id}">Share as PDF</button><button class="btn" data-copy="${m.id}">Share as text</button>${live?'':`<button class="btn" data-del="${m.id}">Delete this match</button>`}</div></div>
  ${ptable('Points by player',m.wins||[],WIN,winName,'No points credited yet. Tap a player and pick a green option.')}
  <div class="card"><h2>Errors by player (${m.errs.length})</h2>${rows.length?`<div class="scroll"><table class="et"><thead><tr><th>Player</th>${types.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(([p,c,t])=>`<tr><td>${esc(name(p))}</td>${types.map(([k])=>`<td>${c[k]||''}</td>`).join('')}<td><b>${t}</b></td></tr>`).join('')}</tbody>${tfoot(types,m.errs)}</table></div>
@@ -961,7 +963,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.33.2</p>`;
+ <p class="ver">App version 0.33.3</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
