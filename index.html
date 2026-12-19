@@ -197,7 +197,8 @@ tbody td:nth-child(2){width:76px}
 .sheet h3{margin:0 0 6px;font-size:16px}
 .grid{display:grid;gap:6px}
 .grid div{font-size:12px;font-weight:700}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;transform:translateX(-50%);background:var(--bar);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;display:none;max-width:90vw}
+.toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));z-index:9;transform:translateX(-50%);background:var(--bar);color:#fff;padding:4px 4px 4px 16px;border-radius:10px;font-weight:600;display:none;align-items:center;gap:6px;max-width:92vw;width:max-content;cursor:pointer}
+.toast span{padding:6px 0}.toast .tx{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;font-weight:700;padding:0}
 .opts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .opts label{display:grid;gap:2px;font-size:14px;font-weight:700}
 .big{background:var(--acc);color:var(--accInk);border:0;font-size:18px}
@@ -280,7 +281,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 <section id="match"><div class="page"><div class="wrap" id="matchWrap"></div></div></section>
 <section id="pdf"><div class="page"><div class="wrap" id="pdfWrap"></div></div></section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <div id="errDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="errT">
  <div class="dhead"><b id="errT">Error</b><button class="x" id="errX" aria-label="Close">×</button></div>
  <div class="egrid" id="errGrid"></div>
@@ -372,7 +373,8 @@ const dsRule=()=>S.subs.find(r=>r.id==='ds5');
 function dsOnAt(rot,serving){const r=dsRule();return rowOf('OH2',rot)==='front'||!!(r&&r.sf&&serving&&SPOT[rot-1]==='OH2')}
 function syncDs(rot,serving){const r=dsRule();if(r)r.on=dsOnAt(rot,serving===undefined?S.game.serve:serving)}/* outside subs are DS subs: back row only (Vinnie's rule) */
 const pnn=id=>{const p=P(id);return p?(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+p.name:'—'};
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#toast');if(t){t.style.display='none';clearTimeout(toast.t);e.stopPropagation()}},true);
+function toast(t){const e=$('toast');e.innerHTML='<span></span><button class="tx" aria-label="Close">×</button>';e.firstChild.textContent=t;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 
 /* ---------- who is where ---------- */
 const SPOT=['S1','OH1','M1','S2','OH2','M2'];
@@ -959,7 +961,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.33.1</p>`;
+ <p class="ver">App version 0.33.2</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
