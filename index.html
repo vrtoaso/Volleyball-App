@@ -450,7 +450,7 @@ const WIN=[['kill','Kill'],['ace','Ace'],['blk','Block'],['tip','Tip / dump'],['
 const winName=k=>(WIN.find(e=>e[0]===k)||[,k])[1];
 const errName=k=>(ERR.find(e=>e[0]===k)||[,k])[1];
 const FMT={bo3:['Best of 3 (25, 25, 15)',[25,25,15],2],all3:['3 sets to 25, play all',[25,25,25],0],two:['2 sets to 25, play both',[25,25],0],one:['1 set to 25',[25],0],open:['No limit, just keep score',null,0]};
-const MTYPES=['Tournament','Scrimmage','League','Practice','Test'];const isTest=x=>x.type==='Test'||/\btest/i.test(x.opp||'');const SCHEDT=new Set(['Tournament','League']);
+const MTYPES=['Tournament','Scrimmage','League','Practice'];const isTest=x=>/\btest/i.test(x.opp||'');const SCHEDT=new Set(['Tournament','League']);
 function newMatch(prev){const m={id:'m'+Date.now(),opp:'',when:'',event:prev?.event||'',type:prev?.type||'Tournament',fmt:prev?.fmt||'bo3',sets:[{us:0,them:0,win:null}],set:0,over:false,errs:[],pts:[],subsLog:[],wins:[]};return m}
 const M=()=>S.match;
 const curSet=()=>M().sets[M().set];
@@ -714,7 +714,7 @@ function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
  $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${live?thisSet(m)+summary(m,true)+'<h3 class="sechead">Setup</h3>'+setup:setup+summary(m,true)}
  ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}
   <p class="hint">Tap a match to see it (Delete this match is inside). Past matches never change the current match's stats.</p>
-  <div class="opts">${S.matches.some(isTest)?`<button class="btn" id="delTests">Delete test matches (${S.matches.filter(isTest).length})</button>`:''}<button class="btn" id="delAll">Delete all past matches</button></div></div>`:''}`)+BACK2;foldMatch(!v&&live)}
+  <div class="opts">${S.matches.some(isTest)?`<button class="btn" id="delTests">Delete matches named "test" (${S.matches.filter(isTest).length})</button>`:''}<button class="btn" id="delAll">Delete all past matches</button></div></div>`:''}`)+BACK2;foldMatch(!v&&live)}
 const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">Back to court</button></div>';
 $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,k]=e.target.dataset.wk.split('|'),r=S.day.rows.find(x=>x.id===id);r.work=r.work||[{},{},{}];r.work[+s][k]=e.target.value;if(!e.target.value)delete r.work[+s][k];save();return renderMatch()}
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
