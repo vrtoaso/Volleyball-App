@@ -734,11 +734,12 @@ const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">
 $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,k]=e.target.dataset.wk.split('|'),r=S.day.rows.find(x=>x.id===id);r.work=r.work||[{},{},{}];r.work[+s][k]=e.target.value;if(!e.target.value)delete r.work[+s][k];save();return renderMatch()}
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
  if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}
+ if(e.target.id==='dayLoc'){S.day=S.day||{rows:[]};S.day.loc=e.target.value;save();return}
  if(e.target.id==='dayDt'){S.day=S.day||{rows:[]};S.day.date=e.target.value;save();return}
  const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df){const r=S.day.rows.find(x=>x.id===dr.dataset.dr),k=e.target.dataset.df;if(/^plan\d$/.test(k)){r.plans=r.plans||['','',''];r.plans[+k[4]]=e.target.value}else r[k]=e.target.value;if(k==='kind'&&r.kind==='work'){delete r.opp;delete r.plans}save();if(k==='kind')renderMatch();return}
- const m=M(),t=e.target,f={mOppS:'oppShort',mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}if(f==='event'&&S.day)S.day.event=t.value}
+ const m=M(),t=e.target,f={mOppS:'oppShort',mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}}
  if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event')renderMatch()});
-$('matchWrap').addEventListener('input',e=>{if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}if(e.target.id==='mOpp'){const lr=linkedRow();if(lr)lr.opp=e.target.value}if(e.target.id==='mEvent'&&S.day)S.day.event=e.target.value;const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df==='opp'){S.day.rows.find(x=>x.id===dr.dataset.dr).opp=e.target.value;save();return}const f={mOpp:'opp',mEvent:'event'}[e.target.id];if(f){M()[f]=e.target.value;save()}});
+$('matchWrap').addEventListener('input',e=>{if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}if(e.target.id==='dayLoc'){S.day=S.day||{rows:[]};S.day.loc=e.target.value;save();return}if(e.target.id==='mOpp'){const lr=linkedRow();if(lr)lr.opp=e.target.value}const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df==='opp'){S.day.rows.find(x=>x.id===dr.dataset.dr).opp=e.target.value;save();return}const f={mOpp:'opp',mEvent:'event'}[e.target.id];if(f){M()[f]=e.target.value;save()}});
 $('matchWrap').addEventListener('change',()=>setTimeout(refreshMatchHeads,0));$('matchWrap').addEventListener('input',()=>setTimeout(refreshMatchHeads,0));
 $('stDlg').addEventListener('click',e=>{if(e.target.id==='stDlg'||e.target.closest('#stX'))$('stDlg').hidden=true});
 $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -751,7 +752,7 @@ $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('butt
   const pool=S.roster.filter(p=>!p.out&&!busy.has(p.id)).sort((a,c)=>(tal[a.id]||0)-(tal[c.id]||0));if(pool.length<2)return toast('Not enough players free to swap in.');r.work[si].line1=pool[0].id;r.work[si].line2=pool[1].id;save();renderMatch();return toast(`Set ${si+1} line judges: ${pname(pool[0].id)} and ${pname(pool[1].id)}`)}
  if(b.id==='dAddP'||b.id==='dAddW'){S.day=S.day||{rows:[]};S.day.rows.push({id:'d'+Date.now(),kind:b.id==='dAddP'?'play':'work',time:'',opp:'',plan:''});save();return renderMatch()}
  if(b.dataset.ddel){S.day.rows=S.day.rows.filter(x=>x.id!==b.dataset.ddel);save();return renderMatch()}
- if(b.id==='dClear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear every row';return}S.workHist=(S.workHist||[]).concat((S.day.rows||[]).filter(x=>x.kind==='work'&&x.work)).slice(-60);S.day={rows:[],event:S.day.event,date:S.day.date};save();return renderMatch()}
+ if(b.id==='dClear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: delete all rows, date and location';return}S.workHist=(S.workHist||[]).concat((S.day.rows||[]).filter(x=>x.kind==='work'&&x.work)).slice(-60);S.day={rows:[],event:S.day.event};save();renderMatch();return toast('Schedule cleared. The event name is kept; the current match is not touched.')}
  if(b.dataset.dstart){const r=S.day.rows.find(x=>x.id===b.dataset.dstart),m=M();if((m.pts.length||m.errs.length)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: save the current match and start this one';return}
   startRow(r);renderMatch();show('game');renderGame();const p0=rowPlan(r,0);return toast(`Started ${r.opp?'vs '+r.opp:'the match'}${p0?' with '+S.plans.find(x=>x.id===p0)?.name:''}`)}
  if(b.id==='backCur'){viewId=null;viewSet='all';return renderMatch()}
@@ -796,20 +797,21 @@ function openSheet(){$('shBody').dataset.plan='';const g=S.game,m=M(),done=!!cur
 $('shDlg').addEventListener('change',e=>{if(e.target.id==='shNames'){S.ui=S.ui||{};S.ui.shNames=e.target.checked;save();withTempPlan($('shBody').dataset.plan,()=>{$('shBody').innerHTML=sheetHtml(+$('shBody').dataset.rot)})}});
 $('shDlg').addEventListener('click',e=>{if(e.target.id==='shDlg'||e.target.closest('#shX')){$('shDlg').hidden=true;return}
  const sb=e.target.closest('[data-sk]');if(sb&&!$('shBody').dataset.plan){$('shDlg').hidden=true;S.ui=S.ui||{};S.ui.open=S.ui.open||{};S.ui.open.lineup=true;S.ui.listv=false;S.ui.box=sb.dataset.sk;save();show('setup');renderSetup();setTimeout(()=>document.querySelector('.ggrid')?.closest('.card')?.scrollIntoView({block:'start'}),50)}});
+const evLabel=()=>{const e=(S.day?.event||'').trim(),l=(S.day?.loc||'').trim();return e&&l?`${e} (${l})`:e||l};
 const dayDate=()=>S.day?.date||today();
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function dayCard(){const rows=[...(S.day?.rows||[])].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')),cur=M();
  return`<div class="card"><h2>Today's schedule</h2><p>One row per match, with its time and opponent. Tap <b>Start</b> when that match begins.</p>
- <label class="dev">Event<input type="text" id="dayEv" value="${esc(S.day?.event||'')}" placeholder="Tournament name"></label><label class="dev">Date<input type="date" id="dayDt" value="${esc(S.day?.date||'')}"></label>
+ <label class="dev">Event<input type="text" id="dayEv" value="${esc(S.day?.event||'')}" placeholder="Tournament name"></label><label class="dev">Location<input type="text" id="dayLoc" value="${esc(S.day?.loc||'')}" placeholder="Gym or city"></label><label class="dev">Date<input type="date" id="dayDt" value="${esc(S.day?.date||'')}"></label>
  ${rows.map(r=>`<div class="dayrow ${r.kind}" data-dr="${r.id}"><div class="dtop"><select data-df="kind" aria-label="Play or work"><option value="play">Play</option><option value="work" ${r.kind==='work'?'selected':''}>Work</option></select><label class="dtm">Time<input type="time" data-df="time" value="${esc(r.time||'')}" aria-label="Time"></label>
   <button class="x" data-ddel="${r.id}" aria-label="Remove row">×</button></div>
   ${r.kind==='play'?`<div class="dbot"><input type="text" data-df="opp" value="${esc(r.opp||'')}" placeholder="Opponent or TBD" aria-label="Opponent">${r.mid===cur.id?'<span class="dst now">Playing now</span>':r.mid?'<span class="dst">Played</span>':`<button class="btn" data-dstart="${r.id}">Start</button>`}</div><label class="dfmt">Format<select data-df="fmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===(r.fmt||'bo3')?'selected':''}>${n}</option>`).join('')}</select></label><div class="dsets">${[0,1,2].map(i=>`<label>Set ${i+1}<select data-df="plan${i}" aria-label="Set ${i+1} lineup plan">${planOpts((r.plans||[])[i]||'',i?'Same':'Current')}</select></label>`).join('')}</div>`:workHtml(r)}</div>`).join('')||'<p class="hint">No rows yet.</p>'}
- <div class="opts"><button class="btn add" id="dAddP">+ Play</button><button class="btn add" id="dAddW">+ Work</button>${rows.length?'<button class="btn" id="dClear">Clear the day</button>':''}</div></div>`}
+ <div class="opts"><button class="btn add" id="dAddP">+ Play</button><button class="btn add" id="dAddW">+ Work</button>${rows.length?'<button class="btn clr" id="dClear">Clear schedule</button>':''}</div></div>`}
 function rowPlan(r,i){const p=r?.plans||[];for(let k=i;k>=0;k--)if(p[k])return p[k];return''}
 function setPlanFor(i){const r=(S.day?.rows||[]).find(x=>x.mid&&x.mid===M().id);return r?rowPlan(r,i):''}
 const linkedRow=()=>(S.day?.rows||[]).find(x=>x.mid&&x.mid===M().id);
 const fmtT=t=>{if(!t)return'';const[h,mi]=t.split(':').map(Number);return`${(h+11)%12+1}:${String(mi).padStart(2,'0')} ${h<12?'am':'pm'}`};
-function pickRow(r){const m=M();(S.day.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});r.mid=m.id;m.opp=r.opp||'';if(!SCHEDT.has(m.type))m.type='Tournament';m.when=r.time?dayDate()+'T'+r.time:m.when;m.fmt=r.fmt||'bo3';if(S.day.event)m.event=S.day.event;
+function pickRow(r){const m=M();(S.day.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});r.mid=m.id;m.opp=r.opp||'';if(!SCHEDT.has(m.type))m.type='Tournament';m.when=r.time?dayDate()+'T'+r.time:m.when;m.fmt=r.fmt||'bo3';if(evLabel())m.event=evLabel();
  const p0=rowPlan(r,0);if(p0&&!lineupLocked())applyPlan(p0);const g=S.game;if(!g.us&&!g.them)syncDs(g.rot);save()}
 /* ---------- work team (officiating) ---------- */
 const WJOBS=[['line1','Line judge 1'],['line2','Line judge 2'],['score','Scorekeeper'],['lib','Libero tracker'],['board','Scoreboard']];
@@ -821,10 +823,10 @@ function workHtml(r){const s=S.ui?.wtab?.[r.id]||0,here=S.roster.filter(p=>!p.ou
  ${WJOBS.map(([k,n])=>{const own=r.work?.[s]?.[k]||'',inh=s?workGet(r,s-1,k):'';const cur=own||inh;const dup=cur&&WJOBS.some(([k2])=>k2!==k&&workGet(r,s,k2)===cur);
   return`<label class="wjob"><span>${n}</span><select data-wk="${r.id}|${s}|${k}"><option value="">${s&&inh?'Same: '+esc(pnn(inh)):'—'}</option>${here.map(p=>`<option value="${p.id}" ${p.id===own?'selected':''}>${esc(pnn(p.id))}${tal[p.id]?' · worked '+tal[p.id]:''}</option>`).join('')}</select>${dup?'<small class="warn">also has another job</small>':''}</label>`}).join('')}
  <div class="opts">${s?`<button class="btn" data-wswap="${r.id}|${s}">New line judges for set ${s+1}</button>`:''}<button class="btn" data-wshare="${r.id}">Share with the team</button></div></div>`}
-function workText(r){const L=[`Work team${r.time?' · '+fmtT(r.time):''}${S.day?.event?' · '+S.day.event:''}`];
+function workText(r){const L=[`Work team${r.time?' · '+fmtT(r.time):''}${evLabel()?' · '+evLabel():''}`];
  for(let s=0;s<3;s++){const a=WJOBS.map(([k,n])=>{const v=workGet(r,s,k);return v?`${n}: ${pnn(v)}`:''}).filter(Boolean);if(a.length)L.push(`Set ${s+1}: `+a.join(' · '))}return L.join('\n')}
 function startRow(r){const m=M();if(m.pts.length||m.errs.length){S.matches.unshift(clone(m));S.matches=S.matches.slice(0,40)}
- const n=newMatch(m);n.opp=r.opp||'';n.type='Tournament';n.when=r.time?dayDate()+'T'+r.time:'';n.fmt=r.fmt||'bo3';if(S.day?.event)n.event=S.day.event;S.match=n;r.mid=n.id;const p0=rowPlan(r,0);
+ const n=newMatch(m);n.opp=r.opp||'';n.type='Tournament';n.when=r.time?dayDate()+'T'+r.time:'';n.fmt=r.fmt||'bo3';if(evLabel())n.event=evLabel();S.match=n;r.mid=n.id;const p0=rowPlan(r,0);
  const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];if(p0)applyPlan(p0);S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=false;delete x.ret;delete x.skip});syncDs(g.rot);save()}
 
 /* ---------- lineup editor ---------- */
@@ -972,7 +974,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.34</p>`;
+ <p class="ver">App version 0.34.1</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
