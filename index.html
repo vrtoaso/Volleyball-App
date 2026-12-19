@@ -157,7 +157,8 @@ tbody td:nth-child(2){width:76px}
 .plnew{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.plnew input{flex:1;min-width:150px}
 .dst{font-size:14px;font-weight:700;color:var(--mute);padding:2px 8px;border-radius:8px;border:1px solid var(--line)}.dst.now{color:#fff;background:var(--win);border-color:var(--win)}
 .dayrow{border:1px solid var(--line);border-left:6px solid var(--win);border-radius:10px;padding:8px;margin:8px 0;display:grid;gap:6px}.dayrow.work{border-left-color:#f2b705;background:light-dark(#fffbeb,#221c06)}
-.dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dtop select{width:auto;min-width:84px}.dtop input[type=time]{width:118px}.dtop .btn{padding-left:12px;padding-right:12px}.dayrow{position:relative}.dtop{padding-right:34px}.dtop .x{position:absolute;top:8px;right:4px;margin:0}.dbot{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.wk{display:grid;gap:6px}.wtabs{display:flex;gap:6px}.wtab{font:inherit;font-size:16px;font-weight:800;flex:1;min-height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}.wtab[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#0b1f33}
+.dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dtop select{width:auto;min-width:84px}.dtop input[type=time]{width:132px;font-size:20px;font-weight:800}.dtm{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.segb{flex:1 1 40%;min-height:48px;font-size:18px}.segb[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#0b1f33}.nowp{font-size:24px;font-weight:800;margin:2px 0}.opts.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn.clr{color:#c4302b;border-color:light-dark(#e3b3b0,#7a2a27)}h2.mth{margin-bottom:10px}.dtop .btn{padding-left:12px;padding-right:12px}.dayrow{position:relative}.dtop{padding-right:34px}.dtop .x{position:absolute;top:8px;right:4px;margin:0}.dbot{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.wk{display:grid;gap:6px}.wtabs{display:flex;gap:6px}.wtab{font:inherit;font-size:16px;font-weight:800;flex:1;min-height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}.wtab[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#0b1f33}
 .wjob{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:6px;font-size:15px;font-weight:700}.wjob small{grid-column:2}
 .dev{display:grid;gap:4px;font-weight:700;margin:6px 0}.dfmt{display:grid;gap:2px;font-size:14px;font-weight:700;color:var(--mute)}
 .dsets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.dsets label{display:grid;gap:2px;font-size:14px;font-weight:700;color:var(--mute)}.dsets select{font-size:15px;padding-left:6px;padding-right:4px}
@@ -712,15 +713,19 @@ function summaryText(m){const name=id=>{const p=P(id);return p?`#${p.num} ${p.na
   ...m.sets.filter(x=>x.us||x.them).map((x,i)=>`Set ${i+1}: ${x.us}-${x.them}${x.win==='early'?' (ended early)':''} · ${m.errs.filter(e=>e.s===i).length} errors · ${sl.filter(e=>e.s===i&&!e.lib).length} subs`),'',...(()=>{const w=m.wins||[],by={};w.forEach(e=>{(by[e.p]=by[e.p]||[]).push(winName(e.k))});return w.length?[`Points (${w.length}):`,...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),'']:[]})(),`Errors (${m.errs.length}):`,
   ...Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([p,l])=>{const c={};l.forEach(x=>c[x]=(c[x]||0)+1);return `${name(p)}: ${l.length} (${Object.entries(c).map(([k,n])=>`${k} ${n}`).join(', ')})`}),...((m.viol||[]).length?['',`Rule warnings (${m.viol.length}):`,...m.viol.map(v=>`${subLine(v).replace(/–/g,'-')}: ${name(v.i)} in for ${name(v.o)}. ${v.why.join(' ')}`)]:[]),...((m.fixes||[]).length?['',`Score corrections (${m.fixes.length}):`,...m.fixes.map(f=>`Set ${f.s+1}: ${f.from.us}-${f.from.them} ${RL(f.from.rot,f.from.serve)} changed to ${f.to.us}-${f.to.them} ${RL(f.to.rot,f.to.serve)}`)]:[]),...(sl.length?['',`Subs (${sl.filter(x=>!x.lib).length}):`,...sl.map(x=>`${subLine(x).replace(/–/g,'-')}: ${name(x.i)} in for ${name(x.o)}${x.lib?' (libero replacement)':''}`)]:[])].join('\n')}
 function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
- const live=liveSet(m),sched=SCHEDT.has(m.type),setup=`
- <div class="card"><h2>Current match</h2>${sched&&(S.day?.rows||[]).some(x=>x.kind==='play')?`<label class="dev">Which match is this?<select id="mPick"><option value="">— pick from today's schedule —</option>${[...S.day.rows].filter(x=>x.kind==='play').sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(x=>`<option value="${x.id}" ${x.mid===m.id?'selected':''}>${esc(fmtT(x.time))} vs ${esc(x.opp||'TBD')}${x.mid&&x.mid!==m.id?' (played)':''}</option>`).join('')}</select></label>`:''}<p>${m.pts.length||m.errs.length?'Saved with this match. When it ends, finish it below to start the next one.':'Fill this in before the first serve. It saves as you type, so just head to the court when ready.'}</p>
-  <div class="mf"><label>Type<select id="mType">${MTYPES.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select></label>
-  <label>Opponent<input type="text" id="mOpp" value="${esc(m.opp)}" placeholder="Team name"></label>
-   <label>Opponent on the scoreboard (4 letters)<input type="text" id="mOppS" maxlength="4" value="${esc(m.oppShort||'')}" placeholder="${esc(oppSug(m)||'Them')}"></label>
+ const live=liveSet(m),sched=SCHEDT.has(m.type),had=!!(m.pts.length||m.errs.length),lr=linkedRow(),
+  btns=`<div class="opts two">${had||m.over||m.sets.some(s=>s.win)?'<button class="btn big" id="mNew">Finish, start next</button>':'<button class="btn big" data-v="game">Go to the court</button>'}<button class="btn clr" id="mClr">Clear this match</button></div>`,
+  typeCard=`<div class="card"><h2 class="mth">Match type</h2><div class="seg">${MTYPES.map(t=>`<button class="btn segb" data-mtype="${t}" aria-pressed="${t===m.type}">${t}</button>`).join('')}</div></div>`,
+  oppS=`<label>Opponent on the scoreboard (4 letters)<input type="text" id="mOppS" maxlength="4" value="${esc(m.oppShort||'')}" placeholder="${esc(oppSug(m)||'Them')}"></label>`,
+  cur=sched?`<div class="card"><h2>Current match</h2>${lr||m.opp||had?`<div class="nowp">vs ${esc(m.opp||'TBD')}</div><p class="hint">${esc([lr&&lr.time?fmtT(lr.time):'',FMT[m.fmt]?.[0],m.over?'Match over':had?'Set '+(m.set+1):'Not started'].filter(Boolean).join(' · '))}</p>${lr?'<p class="hint">Change the opponent, time or format in Today\'s schedule.</p>':''}`:'<p>No match picked yet. Tap <b>Start</b> on a row in Today\'s schedule.</p>'}
+   <div class="mf">${oppS}</div>${btns}</div>`
+  :`<div class="card"><h2>Current match</h2><p>${had?'Saved with this match. When it ends, tap Finish, start next.':'Fill this in before the first serve. It saves as you type.'}</p>
+  <div class="mf"><label>Opponent<input type="text" id="mOpp" value="${esc(m.opp)}" placeholder="Team name"></label>
+   ${oppS}
   <label>Date and time<input type="datetime-local" id="mWhen" value="${esc(m.when)}"></label>
-  <label>Event<input type="text" id="mEvent" value="${esc(m.event)}" placeholder="Tournament or gym"></label>
-  <label>Format<select id="mFmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===m.fmt?'selected':''}>${n}</option>`).join('')}</select></label></div>
-  <div class="opts">${m.pts.length||m.errs.length||m.over||m.sets.some(s=>s.win)?'<button class="btn" id="mNew">Finish this match and start the next one</button>':'<button class="btn big" data-v="game">Go to the court</button>'}</div></div>${sched?dayCard():''}`;
+  <label>Event<input type="text" id="mEvent" value="${esc(m.event)}" placeholder="Gym or event"></label>
+  <label>Format<select id="mFmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===m.fmt?'selected':''}>${n}</option>`).join('')}</select></label></div>${btns}</div>`,
+  setup=typeCard+(sched?dayCard()+cur:cur);
  $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${live?thisSet(m)+summary(m,true)+'<h3 class="sechead">Setup</h3>'+setup:setup+summary(m,true)}
  ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}
   <p class="hint">Tap a match to see it (Delete this match is inside). Past matches never change the current match's stats.</p>
@@ -729,6 +734,7 @@ const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">
 $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,k]=e.target.dataset.wk.split('|'),r=S.day.rows.find(x=>x.id===id);r.work=r.work||[{},{},{}];r.work[+s][k]=e.target.value;if(!e.target.value)delete r.work[+s][k];save();return renderMatch()}
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
  if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}
+ if(e.target.id==='dayDt'){S.day=S.day||{rows:[]};S.day.date=e.target.value;save();return}
  const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df){const r=S.day.rows.find(x=>x.id===dr.dataset.dr),k=e.target.dataset.df;if(/^plan\d$/.test(k)){r.plans=r.plans||['','',''];r.plans[+k[4]]=e.target.value}else r[k]=e.target.value;if(k==='kind'&&r.kind==='work'){delete r.opp;delete r.plans}save();if(k==='kind')renderMatch();return}
  const m=M(),t=e.target,f={mOppS:'oppShort',mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}if(f==='event'&&S.day)S.day.event=t.value}
  if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event')renderMatch()});
@@ -745,7 +751,7 @@ $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('butt
   const pool=S.roster.filter(p=>!p.out&&!busy.has(p.id)).sort((a,c)=>(tal[a.id]||0)-(tal[c.id]||0));if(pool.length<2)return toast('Not enough players free to swap in.');r.work[si].line1=pool[0].id;r.work[si].line2=pool[1].id;save();renderMatch();return toast(`Set ${si+1} line judges: ${pname(pool[0].id)} and ${pname(pool[1].id)}`)}
  if(b.id==='dAddP'||b.id==='dAddW'){S.day=S.day||{rows:[]};S.day.rows.push({id:'d'+Date.now(),kind:b.id==='dAddP'?'play':'work',time:'',opp:'',plan:''});save();return renderMatch()}
  if(b.dataset.ddel){S.day.rows=S.day.rows.filter(x=>x.id!==b.dataset.ddel);save();return renderMatch()}
- if(b.id==='dClear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear every row';return}S.workHist=(S.workHist||[]).concat((S.day.rows||[]).filter(x=>x.kind==='work'&&x.work)).slice(-60);S.day={rows:[],event:S.day.event};save();return renderMatch()}
+ if(b.id==='dClear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear every row';return}S.workHist=(S.workHist||[]).concat((S.day.rows||[]).filter(x=>x.kind==='work'&&x.work)).slice(-60);S.day={rows:[],event:S.day.event,date:S.day.date};save();return renderMatch()}
  if(b.dataset.dstart){const r=S.day.rows.find(x=>x.id===b.dataset.dstart),m=M();if((m.pts.length||m.errs.length)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: save the current match and start this one';return}
   startRow(r);renderMatch();show('game');renderGame();const p0=rowPlan(r,0);return toast(`Started ${r.opp?'vs '+r.opp:'the match'}${p0?' with '+S.plans.find(x=>x.id===p0)?.name:''}`)}
  if(b.id==='backCur'){viewId=null;viewSet='all';return renderMatch()}
@@ -756,10 +762,12 @@ $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('butt
  if(b.id==='delTests'||b.id==='delAll'){const n=b.id==='delAll'?S.matches.length:S.matches.filter(isTest).length;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to delete ${n} match${n===1?'':'es'}`;return}
   S.matches=b.id==='delAll'?[]:S.matches.filter(x=>!isTest(x));viewId=null;save();renderMatch();return toast(`Deleted ${n} match${n===1?'':'es'}. Download a backup first next time if you might want them.`)}
  if(b.dataset.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}S.matches=S.matches.filter(x=>x.id!==b.dataset.del);viewId=null;save();return renderMatch()}
+ if(b.dataset.mtype){const m=M();m.type=b.dataset.mtype;save();return renderMatch()}
+ if(b.id==='mClr'){const m=M();if(!b.dataset.sure){b.dataset.sure=1;b.textContent=m.pts.length||m.errs.length?'Tap again: delete this match':'Tap again to clear';return}freshMatch(false);renderMatch();return toast('Match cleared. Its schedule row can be started again.')}
  if(b.id==='mNew'){const m=M();if(!b.dataset.sure&&(m.pts.length||m.errs.length)){b.dataset.sure=1;b.textContent='Tap again: save this match and start fresh';return}
   const had=freshMatch(true);renderMatch();toast(had?`Saved ${m.opp?'the '+m.opp+' match':'that match'} to Past matches. Enter the next opponent above.`:'New match ready. Enter the opponent above.')}});
 function freshMatch(keep){const m=M(),had=!!(m.pts.length||m.errs.length);if(keep&&had){S.matches.unshift(JSON.parse(JSON.stringify(m)));S.matches=S.matches.slice(0,40)}
- S.match=newMatch(m);const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=false;delete x.ret;delete x.skip});try{syncDs(g.rot)}catch(e){}peek=0;save();return keep&&had}
+ if(!keep)(S.day?.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});S.match=newMatch(m);const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=false;delete x.ret;delete x.skip});try{syncDs(g.rot)}catch(e){}peek=0;save();return keep&&had}
 
 /* ---------- lineup plans and the day schedule ---------- */
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -788,11 +796,12 @@ function openSheet(){$('shBody').dataset.plan='';const g=S.game,m=M(),done=!!cur
 $('shDlg').addEventListener('change',e=>{if(e.target.id==='shNames'){S.ui=S.ui||{};S.ui.shNames=e.target.checked;save();withTempPlan($('shBody').dataset.plan,()=>{$('shBody').innerHTML=sheetHtml(+$('shBody').dataset.rot)})}});
 $('shDlg').addEventListener('click',e=>{if(e.target.id==='shDlg'||e.target.closest('#shX')){$('shDlg').hidden=true;return}
  const sb=e.target.closest('[data-sk]');if(sb&&!$('shBody').dataset.plan){$('shDlg').hidden=true;S.ui=S.ui||{};S.ui.open=S.ui.open||{};S.ui.open.lineup=true;S.ui.listv=false;S.ui.box=sb.dataset.sk;save();show('setup');renderSetup();setTimeout(()=>document.querySelector('.ggrid')?.closest('.card')?.scrollIntoView({block:'start'}),50)}});
+const dayDate=()=>S.day?.date||today();
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function dayCard(){const rows=[...(S.day?.rows||[])].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')),cur=M();
- return`<div class="card"><h2>Today's schedule</h2><p>Type it once from the event app. <b>Start</b> (or the dropdown in Current match) fills in the match for you.</p>
- <label class="dev">Event<input type="text" id="dayEv" value="${esc(S.day?.event||'')}" placeholder="Tournament name"></label>
- ${rows.map(r=>`<div class="dayrow ${r.kind}" data-dr="${r.id}"><div class="dtop"><select data-df="kind" aria-label="Play or work"><option value="play">Play</option><option value="work" ${r.kind==='work'?'selected':''}>Work</option></select><input type="time" data-df="time" value="${esc(r.time||'')}" aria-label="Time">
+ return`<div class="card"><h2>Today's schedule</h2><p>One row per match, with its time and opponent. Tap <b>Start</b> when that match begins.</p>
+ <label class="dev">Event<input type="text" id="dayEv" value="${esc(S.day?.event||'')}" placeholder="Tournament name"></label><label class="dev">Date<input type="date" id="dayDt" value="${esc(S.day?.date||'')}"></label>
+ ${rows.map(r=>`<div class="dayrow ${r.kind}" data-dr="${r.id}"><div class="dtop"><select data-df="kind" aria-label="Play or work"><option value="play">Play</option><option value="work" ${r.kind==='work'?'selected':''}>Work</option></select><label class="dtm">Time<input type="time" data-df="time" value="${esc(r.time||'')}" aria-label="Time"></label>
   <button class="x" data-ddel="${r.id}" aria-label="Remove row">×</button></div>
   ${r.kind==='play'?`<div class="dbot"><input type="text" data-df="opp" value="${esc(r.opp||'')}" placeholder="Opponent or TBD" aria-label="Opponent">${r.mid===cur.id?'<span class="dst now">Playing now</span>':r.mid?'<span class="dst">Played</span>':`<button class="btn" data-dstart="${r.id}">Start</button>`}</div><label class="dfmt">Format<select data-df="fmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===(r.fmt||'bo3')?'selected':''}>${n}</option>`).join('')}</select></label><div class="dsets">${[0,1,2].map(i=>`<label>Set ${i+1}<select data-df="plan${i}" aria-label="Set ${i+1} lineup plan">${planOpts((r.plans||[])[i]||'',i?'Same':'Current')}</select></label>`).join('')}</div>`:workHtml(r)}</div>`).join('')||'<p class="hint">No rows yet.</p>'}
  <div class="opts"><button class="btn add" id="dAddP">+ Play</button><button class="btn add" id="dAddW">+ Work</button>${rows.length?'<button class="btn" id="dClear">Clear the day</button>':''}</div></div>`}
@@ -800,7 +809,7 @@ function rowPlan(r,i){const p=r?.plans||[];for(let k=i;k>=0;k--)if(p[k])return p
 function setPlanFor(i){const r=(S.day?.rows||[]).find(x=>x.mid&&x.mid===M().id);return r?rowPlan(r,i):''}
 const linkedRow=()=>(S.day?.rows||[]).find(x=>x.mid&&x.mid===M().id);
 const fmtT=t=>{if(!t)return'';const[h,mi]=t.split(':').map(Number);return`${(h+11)%12+1}:${String(mi).padStart(2,'0')} ${h<12?'am':'pm'}`};
-function pickRow(r){const m=M();(S.day.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});r.mid=m.id;m.opp=r.opp||'';if(!SCHEDT.has(m.type))m.type='Tournament';m.when=r.time?today()+'T'+r.time:m.when;m.fmt=r.fmt||'bo3';if(S.day.event)m.event=S.day.event;
+function pickRow(r){const m=M();(S.day.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});r.mid=m.id;m.opp=r.opp||'';if(!SCHEDT.has(m.type))m.type='Tournament';m.when=r.time?dayDate()+'T'+r.time:m.when;m.fmt=r.fmt||'bo3';if(S.day.event)m.event=S.day.event;
  const p0=rowPlan(r,0);if(p0&&!lineupLocked())applyPlan(p0);const g=S.game;if(!g.us&&!g.them)syncDs(g.rot);save()}
 /* ---------- work team (officiating) ---------- */
 const WJOBS=[['line1','Line judge 1'],['line2','Line judge 2'],['score','Scorekeeper'],['lib','Libero tracker'],['board','Scoreboard']];
@@ -815,7 +824,7 @@ function workHtml(r){const s=S.ui?.wtab?.[r.id]||0,here=S.roster.filter(p=>!p.ou
 function workText(r){const L=[`Work team${r.time?' · '+fmtT(r.time):''}${S.day?.event?' · '+S.day.event:''}`];
  for(let s=0;s<3;s++){const a=WJOBS.map(([k,n])=>{const v=workGet(r,s,k);return v?`${n}: ${pnn(v)}`:''}).filter(Boolean);if(a.length)L.push(`Set ${s+1}: `+a.join(' · '))}return L.join('\n')}
 function startRow(r){const m=M();if(m.pts.length||m.errs.length){S.matches.unshift(clone(m));S.matches=S.matches.slice(0,40)}
- const n=newMatch(m);n.opp=r.opp||'';n.type='Tournament';n.when=r.time?today()+'T'+r.time:'';n.fmt=r.fmt||'bo3';if(S.day?.event)n.event=S.day.event;S.match=n;r.mid=n.id;const p0=rowPlan(r,0);
+ const n=newMatch(m);n.opp=r.opp||'';n.type='Tournament';n.when=r.time?dayDate()+'T'+r.time:'';n.fmt=r.fmt||'bo3';if(S.day?.event)n.event=S.day.event;S.match=n;r.mid=n.id;const p0=rowPlan(r,0);
  const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];if(p0)applyPlan(p0);S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=false;delete x.ret;delete x.skip});syncDs(g.rot);save()}
 
 /* ---------- lineup editor ---------- */
@@ -881,7 +890,7 @@ function matchSum(k){const m=M(),rows=S.day?.rows||[];
  if(k==="m_Today's schedule"){const pl=rows.filter(x=>x.kind==='play'),wk=rows.filter(x=>x.kind==='work'),nx=[...pl].filter(x=>!x.mid).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))[0];return rows.length?`${pl.length} ${pl.length===1?'match':'matches'}${wk.length?', '+wk.length+' work':''}${nx?' · next: '+fmtT(nx.time)+' vs '+(nx.opp||'TBD'):''}`:'No rows yet'}
  if(k==='m_Current match')return[m.opp?'vs '+m.opp:'No opponent yet',m.when?fmtWhen(m.when):'',FMT[m.fmt]?.[0]].filter(Boolean).join(' · ');
  if(k==='m_Past matches')return`${S.matches.length} saved`;return''}
-function matchNeeds(k){const m=M();if(k==="m_Today's schedule")return SCHEDT.has(m.type)&&!(S.day?.rows||[]).some(x=>x.kind==='play');if(k==='m_Current match')return!m.opp&&!m.pts.length;return false}
+function matchNeeds(k){const m=M();if(k==="m_Today's schedule")return SCHEDT.has(m.type)&&!(S.day?.rows||[]).some(x=>x.kind==='play');if(k==='m_Current match')return!SCHEDT.has(m.type)&&!m.opp&&!m.pts.length;return false}
 function liveSet(m){return!m.over&&!curSet()?.win&&m.pts.some(x=>x.s===m.set&&!x.fix)}
 const STX={so:['Side-out %','When they serve, how often we win the rally (and get the serve back). It is the number one in-match stat for most club coaches. Around 55–60% is solid at 14U. Low? Look at serve receive and first-ball attacks.'],
  ps:['Point-scoring %','When we serve, how often we win the rally. Around 35–45% is typical. Low? Check serve errors and our defense and transition.'],
@@ -963,7 +972,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.33.3</p>`;
+ <p class="ver">App version 0.34</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
