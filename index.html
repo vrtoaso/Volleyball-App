@@ -225,7 +225,7 @@ tbody td:nth-child(2){width:76px}
 .dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:5}
 .dlg[hidden]{display:none}
 .dbox{background:var(--panel);border-radius:14px;padding:12px;width:min(560px,100%);max-height:100%;overflow:auto;display:grid;gap:10px}
-.dhead{display:flex;align-items:center;justify-content:space-between;font-size:19px}
+.dhead{display:flex;align-items:center;justify-content:space-between;font-size:19px}#errDlg .dhead .sohd{margin-left:auto;margin-right:10px;min-height:44px;padding:6px 14px;font-size:18px;font-weight:800;border:2px solid var(--ink);background:light-dark(#eef2f7,#24384c);color:var(--ink)}.ersub{font-size:15px;font-weight:600;opacity:.7}.sused{font-weight:500;font-size:.8em;opacity:.85}
 .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .ebtn{min-height:52px;font-size:16px}
 .ept{display:flex;gap:8px;align-items:center;font-weight:600;min-height:44px}
@@ -296,7 +296,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 </main>
 <div class="toast" id="toast" role="status"></div>
 <div id="errDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="errT">
- <div class="dhead"><b id="errT">Error</b><button class="x" id="errX" aria-label="Close">×</button></div>
+ <div class="dhead"><b id="errT">Error</b><button class="btn sohd" id="errSo" data-subout="1">⇄ Sub out</button><button class="x" id="errX" aria-label="Close">×</button></div>
  <div class="egrid" id="errGrid"></div>
 </div></div>
 <div id="cfDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="cfT">
@@ -371,18 +371,20 @@ function ordE(isSrv,row,serving,setter){let l=(isSrv?OE.srv:OE[row]||OE.back).fi
  if(setter){const head=l.filter(k=>k==='pass'||k==='srv');l=[...head,'set','bh',...l.filter(k=>!head.includes(k)&&k!=='set'&&k!=='bh')]}
  return l.map(k=>ERR.find(e=>e[0]===k)).filter(Boolean)}
 /* planned subs that are due to come IN (reminders) */
-function planIn(r){return!r.adhoc&&!r.auto&&!r.on&&(r.when==='front'||r.when==='back')&&P(r.inp)&&!P(r.inp).out&&r.inp!==S.roles[r.out]&&!(r.out==='OH2'&&r.when==='back'&&dsRule()?.inp)}
+const wantRow=r=>r.when==='always'?(P(r.inp)?.ds?'back':'front'):r.when;
+function planIn(r){return!r.adhoc&&!r.auto&&!r.on&&(r.when==='front'||r.when==='back'||(r.when==='always'&&SPOT.includes(r.out)))&&P(r.inp)&&!P(r.inp).out&&r.inp!==S.roles[r.out]&&!(r.out==='OH2'&&r.when==='back'&&dsRule()?.inp)}
 const MIDR=new Set(['M1','M2']);
+function subsUsedTxt(){const m=M(),max=+(S.cfg?.subMax??15),u=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;return max?`${u} of ${max} subs used`:`${u} subs used`}
 function libServes(sp){const ok=k=>S.roles[k]&&P(S.roles[k])&&!P(S.roles[k]).out;return((S.lsrv||'M1')===sp&&ok('L'))||(!!S.roles.L2&&S.lsrv2===sp&&ok('L2'))}
 /* a middle's back row is covered by the libero, so a back-row sub for a middle only comes in to serve for her */
-function dueAt(r,rot,serving){if(r.id==='ds5')return dsOnAt(rot,serving);if(MIDR.has(r.out)&&r.when==='back')return!!serving&&SPOT[rot-1]===r.out&&!libServes(r.out);if(rowOf(r.out,rot)!==r.when)return false;if(r.sf&&r.when==='back'&&serving&&SPOT[rot-1]===r.out)return false;return true}
+function dueAt(r,rot,serving){if(r.id==='ds5')return dsOnAt(rot,serving);if(r.when==='always')return rowOf(r.out,rot)===wantRow(r);if(MIDR.has(r.out)&&r.when==='back')return!!serving&&SPOT[rot-1]===r.out&&!libServes(r.out);if(rowOf(r.out,rot)!==r.when)return false;if(r.sf&&r.when==='back'&&serving&&SPOT[rot-1]===r.out)return false;return true}
 function inReminders(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(oc)),groups={};
  S.subs.filter(planIn).forEach(r=>{if(oc[r.out]!==S.roles[r.out]||on.has(r.inp)||(r.when==='front'&&P(S.roles[r.out])?.ds))return;(groups[r.out]=groups[r.out]||[]).push(r)});
  return Object.entries(groups).map(([role,rs])=>{const st=S.roles[role],now=rs.filter(r=>dueAt(r,g.rot,g.serve)&&!r.skip),soon=rs.filter(r=>!dueAt(r,g.rot,g.serve)&&dueAt(r,nx,true)&&!(r.sf&&r.when==='back'));
   const after=rs.filter(r=>!MIDR.has(role)&&r.sf&&r.when==='back'&&rowOf(role,g.rot)==='back'&&!dueAt(r,g.rot,g.serve)&&!r.skip);
-  if(now.length)return`<div class="subw now opt"><span class="subt">Planned sub${now.length>1?'':`: <b>${esc(pnn(now[0].inp))}</b>`} in for <b>${esc(pnn(st))}</b></span><span class="subbtns">${now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${now.length>1?esc(pnn(r.inp)):'Do it'}</button>`).join('')}<button class="btn skip" data-skip="${role}">Skip</button></span></div>`;
+  if(now.length)return`<div class="subw now opt"><span class="subt">Planned sub${now.length>1?'':`: <b>${esc(pnn(now[0].inp))}</b>`} in for <b>${esc(pnn(st))}</b>${now.every(r=>r.when==='always')?' (rest of set)':''} <span class="sused">· ${subsUsedTxt()}</span></span><span class="subbtns">${now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${now.length>1?esc(pnn(r.inp)):'Do it'}</button>`).join('')}<button class="btn skip" data-skip="${role}">${now.some(r=>r.when==='always')?'Keep '+esc(P(st)?.name||''):'Skip'}</button></span></div>`;
   if(after.length)return`<div class="subw soon">After <b>${esc(pnn(st))}</b> serves: <b>${after.map(r=>esc(pnn(r.inp))).join(' or ')}</b> comes in</div>`;
-  if(soon.length)return`<div class="subw soon">Next rotation: <b>${soon.map(r=>esc(pnn(r.inp))).join(' or ')}</b> in for <b>${esc(pnn(st))}</b></div>`;
+  if(soon.length)return`<div class="subw soon">Next rotation: <b>${soon.map(r=>esc(pnn(r.inp))).join(' or ')}</b> in for <b>${esc(pnn(st))}</b>${soon.every(r=>r.when==='always')?' (planned, rest of set)':''}</div>`;
   if(!MIDR.has(role)&&rs.some(r=>r.sf&&r.when==='back'&&rowOf(role,nx)==='back'&&rowOf(role,g.rot)!=='back'))return`<div class="subw soon">Next rotation <b>${esc(pnn(st))}</b> serves, then ${rs.map(r=>esc(pnn(r.inp))).join(' or ')} comes in</div>`;return''}).join('')}
 /* a DS (roster tick) is back row only however she got on court; her front-row replacement is never another DS */
 function dsBars(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(oc)),dr=dsRule(),m=M(),keep=S.ui?.dsKeep||[];let h='';
@@ -655,7 +657,7 @@ function snapLineup(m){const o=occ(),nm=id=>{const p=P(id);return p?`#${p.num} $
 function score(won,how){const g=S.game,m=M();if(curSet().win)return;if(!m.pts.some(x=>x.s===m.set))try{snapLineup(m)}catch(e){}commitSubs();peek=0;
  m.pts.push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,w:won?1:0,ln:m.lastOcc,al:actL(),...(how?{how}:{})});
  if(won){g.us++;if(!g.serve){g.rot=g.rot%6+1;g.serve=true}}else{g.them++;if(g.serve)g.serve=false}
- S.subs.forEach(r=>{if(r.skip&&rowOf(r.out,g.rot)!==r.when)delete r.skip});
+ S.subs.forEach(r=>{if(r.skip&&rowOf(r.out,g.rot)!==wantRow(r))delete r.skip});
  checkSet()}
 function point(won){push();score(won);save();renderGame()}
 /* error popup */
@@ -663,18 +665,19 @@ let errFor=null;
 function openErr(k){const g=S.game,R=resolve(g.serve?'serve':'recv',g.rot),o=R.out[k];if(!o)return;
  if(curSet().win)return toast('This set is over. Start the next set first.');
  errFor={pid:o.pid,role:o.role};const p=P(o.pid),isSrv=g.serve&&R.srv===o;
- $('errT').textContent=`${p?'#'+p.num+' ':''}${p?p.name:'?'}`;
- $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${ordW(isSrv,o.row).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}${o.role==='L'||o.role==='L2'?'':'<button class="btn ebtn subout" data-subout="1">⇄ Sub out</button>'}</div><div class="pcol pl"><h4>Point for them</h4>${ordE(isSrv,o.row,g.serve,k==='S').map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
+ $('errT').innerHTML=`${esc(p?'#'+p.num+' ':'')}${esc(p?p.name:'?')} <small class="ersub">${esc(o.role==='L'||o.role==='L2'?'libero':o.role)} · ${o.row==='front'?'front row':'back row'}</small>`;$('errSo').hidden=o.role==='L'||o.role==='L2';
+ $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${ordW(isSrv,o.row).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}</div><div class="pcol pl"><h4>Point for them</h4>${ordE(isSrv,o.row,g.serve,k==='S').map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
  $('errDlg').hidden=false;$('errGrid').querySelector('button').focus()}
 function closeErr(){$('errDlg').hidden=true;errFor=null}
 $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='errDlg'||b?.id==='errX')return closeErr();
- if(b?.dataset.subout&&errFor){const role=errFor.role,list=bench(role),who=errFor.pid;
+ if(b?.dataset.subout&&errFor){$('errSo').hidden=true;const role=errFor.role,list=bench(role),who=errFor.pid;
   const m=M(),max=+(S.cfg?.subMax??15),used=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;
   const plan=p=>S.subs.some(r=>!r.adhoc&&r.out===role&&r.inp===p.id)||(role==='OH2'&&dsRule()?.inp===p.id)||p.id===S.roles[role];
+  const plW=p=>{const r=S.subs.find(r=>!r.adhoc&&!r.auto&&r.out===role&&r.inp===p.id);if(r)return'planned · '+(r.when==='always'?'always':MIDR.has(role)&&r.when==='back'?'serves for her':r.when+' row');if(role==='OH2'&&dsRule()?.inp===p.id)return'planned · front row';const e=S.subs.concat(S.parked||[]).find(r=>!r.adhoc&&r.out!==role&&r.inp===p.id&&SPOT.includes(r.out));return e?`planned for ${ROMAN[SPOT.indexOf(e.out)]} (${P(S.roles[e.out])?.name||e.out})`:''};
   const fr=rowOf(role,S.game.rot)==='front',rows=list.map(p=>{const {iss}=subIssues(role,p.id);return{p,pl:plan(p),dsf:fr&&!!p.ds,bad:iss.filter(x=>!x.startsWith('Sub limit')).map(x=>x.split(':')[0])}}).sort((a,b)=>(a.bad.length?3:a.dsf?2:a.pl?0:1)-(b.bad.length?3:b.dsf?2:b.pl?0:1));
   $('errGrid').innerHTML=`<div class="pcol sublist" style="grid-column:1/-1"><h4>Who comes in for ${esc(pnn(who))}?</h4>
    <p class="hint" style="grid-column:1/-1;margin:0;text-align:center">${max?`${Math.max(0,max-used)} of ${max} subs left this set`:`${used} subs used this set`}</p>
-   ${rows.length?rows.map(({p,pl,bad,dsf})=>`<button class="btn ebtn${bad.length?' illegal':''}${pl&&!bad.length?' planned':''}" data-subin="${esc(p.id)}">${esc(pnn(p.id))}${(()=>{const tg=[p.id===S.roles[role]?'starter':pl?'planned':'',p.ds?(dsf?'DS · front row now':'DS'):''].filter(Boolean).join(' · ');return tg?`<small class="tg">${tg}</small>`:''})()}${bad.length?`<small>${esc(bad.join(', '))}</small>`:''}</button>`).join(''):'<p class="hint">Nobody on the bench is marked here today.</p>'}<button class="btn" data-subback="1">◀ Back</button></div>`;return}
+   ${rows.length?rows.map(({p,pl,bad,dsf})=>`<button class="btn ebtn${bad.length?' illegal':''}${pl&&!bad.length?' planned':''}" data-subin="${esc(p.id)}">${esc(pnn(p.id))}${(()=>{const tg=[p.id===S.roles[role]?'starter':plW(p),p.ds?(dsf?'DS · front row now':'DS'):''].filter(Boolean).join(' · ');return tg?`<small class="tg">${tg}</small>`:''})()}${bad.length?`<small>${esc(bad.join(', '))}</small>`:''}</button>`).join(''):'<p class="hint">Nobody on the bench is marked here today.</p>'}<button class="btn" data-subback="1">◀ Back</button></div>`;return}
  if(b?.dataset.subback&&errFor){const k=Object.entries(resolve(S.game.serve?'serve':'recv',S.game.rot).out).find(([,o])=>o.pid===errFor.pid)?.[0];closeErr();if(k)openErr(k);return}
  if(b?.dataset.subin&&errFor){const role=errFor.role,pid=b.dataset.subin,was=errFor.pid;closeErr();return guarded(role,pid,()=>subTo(role,pid),`${pnn(pid)} in for ${pnn(was)}. It counts once the next rally is played.`)}
  if(!(b?.dataset.err||b?.dataset.win)||!errFor)return;const g=S.game,m=M();push();
@@ -692,7 +695,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(r.on){const back=r.ret||S.roles[r.out];return guarded(r.out,back,()=>endRule(r),`${pnn(back)} back in for ${pnn(r.inp)}`)}
   return guarded(r.out,r.inp,()=>startRule(r),`${pnn(r.inp)} in for ${pnn(occ()[r.out])}`)}
  if(b.dataset.doit){const r=S.subs.find(x=>x.id===b.dataset.doit);if(!r)return;const was=occ()[r.out];return guarded(r.out,r.inp,()=>startRule(r),`${pnn(r.inp)} in for ${pnn(was)}. It counts once the next rally is played.`)}
- if(b.dataset.skip){push();S.subs.forEach(r=>{if(r.out===b.dataset.skip&&planIn(r))r.skip=true});save();renderGame();toast('Skipped. The reminder comes back next time around.');return}
+ if(b.dataset.skip){push();S.subs.forEach(r=>{if(r.out===b.dataset.skip&&planIn(r))r.skip=true});save();renderGame();toast('Kept. The reminder comes back next time around.');return}
  if(b.dataset.doin){const r=S.subs.find(x=>x.id===b.dataset.doin);const was=occ()[r.out];return guarded(r.out,r.inp,()=>startRule(r),`${pnn(r.inp)} in for ${pnn(was)}. It counts once the next rally is played.`)}
  if(b.dataset.dsin){const [k,id]=b.dataset.dsin.split('|'),was=occ()[k];return guarded(k,id,()=>subTo(k,id),`${pnn(id)} in for ${pnn(was)}. It counts once the next rally is played.`)}
  if(b.dataset.dskeep){const m=M();S.ui=S.ui||{};(S.ui.dsKeep=S.ui.dsKeep||[]).push(m.id+'|'+m.set+'|'+b.dataset.dskeep);save();renderGame();return}
@@ -1025,7 +1028,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.37</p>`;
+ <p class="ver">App version 0.38</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
