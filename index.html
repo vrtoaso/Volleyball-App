@@ -278,6 +278,11 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 @keyframes tapfx{0%{filter:brightness(1.6);transform:scale(.96)}100%{filter:none;transform:none}}.tapfx{animation:tapfx .35s ease-out}
 @keyframes bump{0%{transform:scale(1.35);color:#f2b705}100%{transform:none}}.bump{animation:bump .45s ease-out}
 .gsub.unp b{color:#b45309}.gsub.unp{outline:2px dashed #f2b705;outline-offset:1px;border-radius:6px}
+#game .subw,#game .subw.now,#game .subw.soon{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px 6px 4px 12px;margin:6px 0;font-size:19px;line-height:1.15;min-height:0}
+#game .subw .subt{flex:1 1 auto;min-width:0}#game .subw .subbtns{display:flex;gap:6px;flex:0 0 auto;margin:0}#game .subw .btn{min-height:46px;font-size:18px;padding:4px 12px;margin:0}
+#game .subw.soon{display:block;text-align:center;padding:9px 12px;font-size:19px}
+.rs .rsl{font-size:16px!important;letter-spacing:.05em!important}.rs .rsx{font-size:18px!important}
+#moreA{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;background:#e11d48;color:#fff;border:0;border-radius:24px;padding:10px 16px;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -339,7 +344,8 @@ const INK='#0b1f33',fitFs=(txt,cap)=>Math.min(cap,30.5/(Math.max(3,String(txt).l
 const ARC={OHf:'#047857',S:'#1d4ed8'};
 const FRONT=new Set(['M','OP','OHf']);
 const ROLES=[['S1','1 · Setter','serves first, sets R1–3, opposite R4–6'],['OH1','2 · Outside','front row R1, R5, R6'],['M1','3 · Middle','front row R1, R2, R6'],['S2','4 · Opposite','2nd setter: opposite R1–3, sets R4–6'],['OH2','5 · Outside / DS','front row R2, R3, R4. A DS starting here needs a sub in R2'],['M2','6 · Middle back','front row R3, R4, R5'],['L','Libero 1','not in the starting six. Comes in for whichever middle is in the back row'],['L2','Libero 2','optional. Only one libero on court at a time']];
-const SUBWHEN={front:'when front row',back:'when back row',always:'always'};
+const SUBWHEN={front:'front row only',back:'back row only',always:'rest of set'};
+const whenLab=(r,k)=>r.when==='always'?'rest of set':MIDR.has(k||r.out)&&r.when==='back'?'serves for her':r.when+' row only';
 
 /* ---------- state ---------- */
 const KEY='rot62.v1';
@@ -401,7 +407,7 @@ const RL=(rot,sv)=>`${sv?'Serving':'Serve receive'} ${rot}`;
 const dsRule=()=>S.subs.find(r=>r.id==='ds5');
 /* who serves in the next serving rotation, following libero, DS box and planned-sub rules */
 function nextSrv(rot){const nr=rot%6+1,keep=S.subs.map(r=>r.on);let plan=null;
- try{S.subs.forEach(r=>{if(r.id==='ds5'){r.on=dsOnAt(nr,true);return}if(r.adhoc||r.auto||r.when==='always')return;if(r.on&&!dueAt(r,nr,true))r.on=false});
+ try{S.subs.forEach(r=>{if(r.id==='ds5'){r.on=dsOnAt(nr,true);return}if(r.adhoc||r.auto||r.when==='always'||r.hold)return;if(r.on&&!dueAt(r,nr,true))r.on=false});
   const used=new Set();S.subs.filter(planIn).forEach(r=>{if(used.has(r.out)||S.subs.some(x=>x.on&&x.out===r.out)||!dueAt(r,nr,true))return;r.on=true;used.add(r.out);plan=plan||r});
   const o=resolve('serve',nr).srv;if(!o)return null;const lib=!!(o.lserve||o.role==='L'||o.role==='L2');S.subs.forEach((r,i)=>r.on=keep[i]);const onNow=new Set(Object.values(occ()));return{pid:o.pid,lib,plan:!lib&&!onNow.has(o.pid)}}
  catch(e){return null}finally{S.subs.forEach((r,i)=>r.on=keep[i])}}
@@ -508,18 +514,25 @@ const PKA=(lab)=>`<span class="pkw"><button class="pka" data-peek="-1" aria-labe
 const usLab=()=>((S.cfg?.team||'').trim().slice(0,4)||'Us');
 const oppSug=m=>((m.opp||'').trim().split(/\s+/)[0]||'').slice(0,4);
 const themLab=m=>((m.oppShort||'').trim()||oppSug(m)||'Them');
-function renderGame(){
+function altBadge(){let b=$('moreA');const gm=$('game'),bars=gm&&gm.offsetParent!==null?[...gm.querySelectorAll('.subw')]:[],hid=bars.filter(x=>x.getBoundingClientRect().top>innerHeight-40);
+ if(!hid.length){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='moreA';b.addEventListener('click',()=>{const h=[...document.querySelectorAll('#game .subw')].find(x=>x.getBoundingClientRect().top>innerHeight-40);if(h)h.scrollIntoView({behavior:'smooth',block:'center'})});document.body.appendChild(b)}
+ const red=hid.some(x=>x.classList.contains('now'));b.style.background=red?'#e11d48':'#c88a00';b.textContent=`▼ ${hid.length} more ${red?'sub alert':'heads-up'}${hid.length>1?'s':''}`;b.hidden=false}
+addEventListener('scroll',()=>altBadge(),{passive:true});addEventListener('resize',()=>altBadge());
+function renderGame(){setTimeout(altBadge,0);
  const g=S.game,m=M(),[vr,vs]=peek?peekView():liveView(),kind=vs?'serve':'recv',R=resolve(kind,vr),c=curSet(),done=!!c.win,[w,l]=setsWon(m);
  $('court').innerHTML=svgCourt(kind,vr,true);$('court').classList.toggle('peeking',!!peek);
  const so=vs&&R.srv?.lserve?R.srv:null;
  const lsv=vs&&R.out.L.lout?`<div class="srv">Libero out: <b>${esc(pname(R.out.L.pid))}</b> serves this rotation</div>`:so?`<div class="srv">Libero <b>${esc(pname(so.pid))}</b> serves for ${esc(pname(so.forPid))}</div>`:'';
- const nx=g.rot%6+1,dr=dsRule(),oc=occ(),dsIn=peek||!dr||dr.on||!P(dr.inp)||P(dr.inp).out||oc.OH2===dr.inp?'':rowOf('OH2',g.rot)==='front'?`<div class="subw now">Sub now: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b><button class="btn" data-doin="ds5">Done</button></div>`:rowOf('OH2',nx)==='front'?`<div class="subw soon">Next rotation: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></div>`:'';
+ const nx=g.rot%6+1,dr=dsRule(),oc=occ(),dsIn=peek||!dr||dr.on||!P(dr.inp)||P(dr.inp).out||oc.OH2===dr.inp?'':rowOf('OH2',g.rot)==='front'?`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></span><span class="subbtns"><button class="btn" data-doin="ds5">Done</button></span></div>`:rowOf('OH2',nx)==='front'?`<div class="subw soon">Next rotation: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></div>`:'';
  const sw=dsIn+(peek?'':S.subs.filter(r=>r.on&&r.when!=='always'&&P(r.inp)&&!(r.out==='OH2'&&r.when==='back'&&dsRule()?.inp)).map(r=>{const st=r.ret||S.roles[r.out];
   if(r.id==='ds5'&&r.sf){if(dsOnAt(g.rot,g.serve))return rowOf('OH2',g.rot)!=='front'?`<div class="subw soon">After <b>${esc(pnn(r.inp))}</b> serves: <b>${esc(pnn(st))}</b> comes in</div>`:rowOf('OH2',nx)!=='front'?`<div class="subw soon">Next rotation <b>${esc(pnn(r.inp))}</b> serves, then <b>${esc(pnn(st))}</b> comes in</div>`:'';
-   return`<div class="subw now">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b><button class="btn" data-done="${r.id}">Done</button></div>`}
+   return`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b></span><span class="subbtns"><button class="btn" data-done="${r.id}">Done</button></span></div>`}
   if(P(st)?.ds&&r.when==='back'&&P(r.inp)?.ds)return'';
-  if(rowOf(r.out,g.rot)!==r.when)return`<div class="subw now">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b><button class="btn" data-done="${r.id}">Done</button></div>`;
-  if(rowOf(r.out,nx)!==r.when)return`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> back in for <b>${esc(pnn(r.inp))}</b></div>`;return''}).join(''));
+  if(r.hold)return'';const srvNow=g.serve&&SPOT[g.rot-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out));
+  if(MIDR.has(r.out)&&r.when==='front'&&rowOf(r.out,g.rot)==='back'&&!srvNow)return'';
+  if(rowOf(r.out,g.rot)!==r.when)return srvNow?`<div class="subw now"><span class="subt">Who serves?</span><span class="subbtns"><button class="btn" data-done="${r.id}">${esc(P(st)?.name||'')}</button><button class="btn skip" data-hold="${r.id}">${esc(P(r.inp)?.name||'')}</button></span></div>`
+   :`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b></span><span class="subbtns"><button class="btn" data-done="${r.id}">Done</button><button class="btn skip" data-hold="${r.id}">Keep ${esc(P(r.inp)?.name||'')}</button></span></div>`;
+  if(rowOf(r.out,nx)!==r.when)return SPOT[nx-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out))?`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> or <b>${esc(pnn(r.inp))}</b> serves (you pick)</div>`:`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> back in for <b>${esc(pnn(r.inp))}</b></div>`;return''}).join(''));
  const warn=done||m.over?'':sw+(peek?'':dsBars()+inReminders())+'';
  const who=lsv+(vs&&R.srv?`<div class="srv">Server: <b>${esc(pname(R.srv.pid))}</b></div>`:`<div class="srv">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
  const nxS=nextSrv(vr),nxT=nxS?`${esc(pnn(nxS.pid))}${nxS.lib?' (libero)':''}${nxS.plan?' (if subbed)':''}`:'—';
@@ -551,7 +564,7 @@ function renderGame(){
   <div class="row2 ur"><button class="btn undo" id="bUndo" ${g.hist.length?'':'disabled'}>↶ Undo</button><button class="btn" data-v="match">Match</button></div>
   ${warn}
   ${(()=>{const lib=S.roles.L2&&P(S.roles.L2)&&!P(S.roles.L2).out?`<div class="lcol"><div class="lbl">Libero</div>${['L','L2'].map(k=>`<button class="chip chip2" data-actl="${k}" aria-pressed="${actL()===k}"><b>${esc(pnn(S.roles[k]))}</b></button>`).join('')}</div>`:'';
-   const sb=active.length?`<div class="scol"><div class="lbl">Subs · ${(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length} used this set</div>${active.map(r=>{const o=Object.values(R.out).find(o=>o.sub===r);return `<button class="chip chip2 ${r.on&&!o?'idle':''}" data-sub="${r.id}" aria-pressed="${r.on}"><b>${esc(pnn(r.inp))}</b><small>for ${esc(pnn(r.on&&r.ret?r.ret:S.roles[r.out]))} · ${r.adhoc?'now':r.when==='always'?'always':r.when}</small></button>`}).join('')}<div class="hint">Tap to switch on or off</div></div>`:'';
+   const sb=active.length?`<div class="scol"><div class="lbl">Subs · ${(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length} used this set</div>${active.map(r=>{const o=Object.values(R.out).find(o=>o.sub===r);return `<button class="chip chip2 ${r.on&&!o?'idle':''}" data-sub="${r.id}" aria-pressed="${r.on}"><b>${esc(pnn(r.inp))}</b><small>for ${esc(pnn(r.on&&r.ret?r.ret:S.roles[r.out]))} · ${r.adhoc?'now':whenLab(r)}${r.hold?' · staying in':''}</small></button>`}).join('')}<div class="hint">Tap to switch on or off</div></div>`:'';
    return lib||sb?`<div class="lsub${lib&&sb?' two':''}">${lib}${sb}</div>`:''})()}`;
 }
 /* ---------- last rally (read-only) ---------- */
@@ -627,6 +640,12 @@ function subIssues(role,pid){const m=M(),g=S.game,iss=[],warn=[];if(role==='L'||
  if(max&&used+1>max)iss.push(`Sub limit: this would be sub ${used+1} this set, and your limit is ${max}.`);
  const pos=new Set(SPOT.filter(k=>S.roles[k]===pid));(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib&&x.k).forEach(x=>{if(x.i===pid)pos.add(x.k)});
  if(pos.size&&!pos.has(role)){const nm=[...pos].map(k=>RLAB[k]||k).join(', ');iss.push(`Wrong position: ${pnn(pid)} already played as ${nm} this set. Under USAV a player can only come back in the same lineup position.`)}
+ const lo=m.lastOcc;if(lo&&lo[role]&&occ()[role]!==lo[role]&&pid!==lo[role])iss.push(`Rally first: this spot was already subbed since the last rally. USAV 15.2.3 needs a completed rally between two sub requests.`);
+ if(max===6){const ent=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib&&x.k===role),st=S.roles[role],cur=occ()[role];
+  if(pid===st&&ent.some(x=>x.i===st))iss.push(`6-sub event: ${pnn(pid)} already came back once this set (USAV 15.6f).`);
+  else if(pid!==st&&ent.some(x=>x.i===pid))iss.push(`6-sub event: ${pnn(pid)} already entered once this set (USAV 15.6f).`);
+  if(cur!==st&&pid!==st)iss.push(`6-sub event: only ${pnn(st)} can replace ${pnn(cur)} (USAV 15.6f).`);
+  if(pid!==st&&ent.some(x=>x.o===st&&x.i!==pid))iss.push(`6-sub event: ${pnn(st)} already left once for someone else (USAV 15.6f).`)}
  if(P(pid)?.ds&&rowOf(role,g.rot)==='front')warn.push(`${pnn(pid)} is marked DS and this spot is in the front row right now.`);
  return{iss,warn}}
 let pend=null;
@@ -657,7 +676,7 @@ function snapLineup(m){const o=occ(),nm=id=>{const p=P(id);return p?`#${p.num} $
 function score(won,how){const g=S.game,m=M();if(curSet().win)return;if(!m.pts.some(x=>x.s===m.set))try{snapLineup(m)}catch(e){}commitSubs();peek=0;
  m.pts.push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,w:won?1:0,ln:m.lastOcc,al:actL(),...(how?{how}:{})});
  if(won){g.us++;if(!g.serve){g.rot=g.rot%6+1;g.serve=true}}else{g.them++;if(g.serve)g.serve=false}
- S.subs.forEach(r=>{if(r.skip&&rowOf(r.out,g.rot)!==wantRow(r))delete r.skip});
+ S.subs.forEach(r=>{if(r.skip&&rowOf(r.out,g.rot)!==wantRow(r))delete r.skip;if(r.hold&&rowOf(r.out,g.rot)===r.when)delete r.hold});
  checkSet()}
 function point(won){push();score(won);save();renderGame()}
 /* error popup */
@@ -673,7 +692,7 @@ $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e
  if(b?.dataset.subout&&errFor){$('errSo').hidden=true;const role=errFor.role,list=bench(role),who=errFor.pid;
   const m=M(),max=+(S.cfg?.subMax??15),used=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;
   const plan=p=>S.subs.some(r=>!r.adhoc&&r.out===role&&r.inp===p.id)||(role==='OH2'&&dsRule()?.inp===p.id)||p.id===S.roles[role];
-  const plW=p=>{const r=S.subs.find(r=>!r.adhoc&&!r.auto&&r.out===role&&r.inp===p.id);if(r)return'planned · '+(r.when==='always'?'always':MIDR.has(role)&&r.when==='back'?'serves for her':r.when+' row');if(role==='OH2'&&dsRule()?.inp===p.id)return'planned · front row';const e=S.subs.concat(S.parked||[]).find(r=>!r.adhoc&&r.out!==role&&r.inp===p.id&&SPOT.includes(r.out));return e?`planned for ${ROMAN[SPOT.indexOf(e.out)]} (${P(S.roles[e.out])?.name||e.out})`:''};
+  const plW=p=>{const r=S.subs.find(r=>!r.adhoc&&!r.auto&&r.out===role&&r.inp===p.id);if(r)return'planned · '+whenLab(r,role);if(role==='OH2'&&dsRule()?.inp===p.id)return'planned · front row';const e=S.subs.concat(S.parked||[]).find(r=>!r.adhoc&&r.out!==role&&r.inp===p.id&&SPOT.includes(r.out));return e?`planned for ${ROMAN[SPOT.indexOf(e.out)]} (${P(S.roles[e.out])?.name||e.out})`:''};
   const fr=rowOf(role,S.game.rot)==='front',rows=list.map(p=>{const {iss}=subIssues(role,p.id);return{p,pl:plan(p),dsf:fr&&!!p.ds,bad:iss.filter(x=>!x.startsWith('Sub limit')).map(x=>x.split(':')[0])}}).sort((a,b)=>(a.bad.length?3:a.dsf?2:a.pl?0:1)-(b.bad.length?3:b.dsf?2:b.pl?0:1));
   $('errGrid').innerHTML=`<div class="pcol sublist" style="grid-column:1/-1"><h4>Who comes in for ${esc(pnn(who))}?</h4>
    <p class="hint" style="grid-column:1/-1;margin:0;text-align:center">${max?`${Math.max(0,max-used)} of ${max} subs left this set`:`${used} subs used this set`}</p>
@@ -697,6 +716,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.doit){const r=S.subs.find(x=>x.id===b.dataset.doit);if(!r)return;const was=occ()[r.out];return guarded(r.out,r.inp,()=>startRule(r),`${pnn(r.inp)} in for ${pnn(was)}. It counts once the next rally is played.`)}
  if(b.dataset.skip){push();S.subs.forEach(r=>{if(r.out===b.dataset.skip&&planIn(r))r.skip=true});save();renderGame();toast('Kept. The reminder comes back next time around.');return}
  if(b.dataset.doin){const r=S.subs.find(x=>x.id===b.dataset.doin);const was=occ()[r.out];return guarded(r.out,r.inp,()=>startRule(r),`${pnn(r.inp)} in for ${pnn(was)}. It counts once the next rally is played.`)}
+ if(b.dataset.hold){const r=S.subs.find(x=>x.id===b.dataset.hold);if(!r)return;push();r.hold=true;save();renderGame();toast(`${pname(r.inp)} stays in. ${pname(S.roles[r.out])} can come back when the spot reaches the ${r.when} row again.`);return}
  if(b.dataset.dsin){const [k,id]=b.dataset.dsin.split('|'),was=occ()[k];return guarded(k,id,()=>subTo(k,id),`${pnn(id)} in for ${pnn(was)}. It counts once the next rally is played.`)}
  if(b.dataset.dskeep){const m=M();S.ui=S.ui||{};(S.ui.dsKeep=S.ui.dsKeep||[]).push(m.id+'|'+m.set+'|'+b.dataset.dskeep);save();renderGame();return}
  if(b.dataset.done){const r=S.subs.find(x=>x.id===b.dataset.done);const back=r.ret||S.roles[r.out];return guarded(r.out,back,()=>endRule(r),`${pnn(back)} back in for ${pnn(r.inp)}. It counts once the next rally is played.`)}
@@ -708,7 +728,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'bWin':case'bLose':{const w=b.id==='bWin';if(e.isTrusted&&!tapOK(b.id))return;point(w);tapFx(w);return}
   case'bUndoT':case'bUndo':undo();peek=0;break;
   case'bSheet':{const pv=$('nsPlan')?.value;withTempPlan(pv,openSheet);$('shBody').dataset.plan=pv||'';return}
-  case'bNextSet':{const m=M(),pv=$('nsPlan')?.value;push();if(pv){const h=JSON.parse(g.hist[g.hist.length-1]);h.full=1;g.hist[g.hist.length-1]=JSON.stringify(h)}m.set++;m.sets.push({us:0,them:0,win:null});g.us=0;g.them=0;g.rot=+$('nsRot').value;g.serve=$('nsSrv').value==='1';S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>delete x.ret);if(pv){applyPlan(pv);toast('Loaded '+S.plans.find(x=>x.id===pv).name)}syncDs(g.rot);delete m.lastOcc;break}
+  case'bNextSet':{const m=M(),pv=$('nsPlan')?.value;push();if(pv){const h=JSON.parse(g.hist[g.hist.length-1]);h.full=1;g.hist[g.hist.length-1]=JSON.stringify(h)}m.set++;m.sets.push({us:0,them:0,win:null});g.us=0;g.them=0;g.rot=+$('nsRot').value;g.serve=$('nsSrv').value==='1';S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{delete x.ret;delete x.skip;delete x.hold;if(x.id!=='ds5')x.on=!!x.st});if(pv){applyPlan(pv);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=!!x.st});toast('Loaded '+S.plans.find(x=>x.id===pv).name)}syncDs(g.rot);delete m.lastOcc;break}
   default:return}
  save();renderGame()});
 let tx=null;$('court').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
@@ -815,16 +835,16 @@ $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('butt
  if(b.id==='mNew'){const m=M();if(!b.dataset.sure&&(m.pts.length||m.errs.length)){b.dataset.sure=1;b.textContent='Tap again: save this match and start fresh';return}
   const had=freshMatch(true);renderMatch();toast(had?`Saved ${m.opp?'the '+m.opp+' match':'that match'} to Past matches. Enter the next opponent above.`:'New match ready. Enter the opponent above.')}});
 function freshMatch(keep){const m=M(),had=!!(m.pts.length||m.errs.length);if(keep&&had){S.matches.unshift(JSON.parse(JSON.stringify(m)));S.matches=S.matches.slice(0,40)}
- if(!keep)(S.day?.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});S.match=newMatch(m);const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=false;delete x.ret;delete x.skip});try{syncDs(g.rot)}catch(e){}peek=0;save();return keep&&had}
+ if(!keep)(S.day?.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});S.match=newMatch(m);const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=!!x.st;delete x.hold;delete x.ret;delete x.skip});try{syncDs(g.rot)}catch(e){}peek=0;save();return keep&&had}
 
 /* ---------- lineup plans and the day schedule ---------- */
 const clone=x=>JSON.parse(JSON.stringify(x));
-function planSnap(){return{roles:clone(S.roles),subs:clone(S.subs.filter(r=>!r.adhoc)).map(r=>{r.on=false;delete r.ret;delete r.skip;return r}),lsrv:S.lsrv||'M1',lsrv2:S.lsrv2||'none',parked:clone(S.parked||[])}}
+function planSnap(){return{roles:clone(S.roles),subs:clone(S.subs.filter(r=>!r.adhoc)).map(r=>{r.on=false;delete r.ret;delete r.skip;delete r.hold;return r}),lsrv:S.lsrv||'M1',lsrv2:S.lsrv2||'none',parked:clone(S.parked||[])}}
 const planKey=x=>JSON.stringify([x.roles,x.subs.map(r=>[r.id,r.out,r.inp,r.when,!!r.sf]),x.lsrv||'M1',x.lsrv2||'none',(x.parked||[]).map(r=>[r.id,r.out,r.inp,r.when,!!r.sf])]);
 function planInUse(pl){return planKey(pl)===planKey(planSnap())}
 function planMissing(pl){return[...new Set(Object.values(pl.roles).filter(Boolean))].filter(id=>!P(id)||P(id).out)}
 function planSum(pl){const d=pl.subs.find(r=>r.id==='ds5');return SPOT.map(r=>pl.roles[r]?sname(P(pl.roles[r]))+(r==='OH2'&&d?.inp?'/'+sname(P(d.inp)):'')+` (${PABB[r]})`:'—').join(', ')+(pl.roles.L?' · '+sname(P(pl.roles.L))+' (L)':'')}
-function applyPlan(id){const pl=(S.plans||[]).find(x=>x.id===id);if(!pl)return false;S.roles=clone(pl.roles);S.subs=clone(pl.subs);S.parked=clone(pl.parked||[]);S.lsrv=pl.lsrv;S.lsrv2=pl.lsrv2;S.curPlan=pl.id;syncDs(S.game.rot);return true}
+function applyPlan(id){const pl=(S.plans||[]).find(x=>x.id===id);if(!pl)return false;S.roles=clone(pl.roles);S.subs=clone(pl.subs);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=!!x.st});S.parked=clone(pl.parked||[]);S.lsrv=pl.lsrv;S.lsrv2=pl.lsrv2;S.curPlan=pl.id;syncDs(S.game.rot);return true}
 const curPlanObj=()=>(S.plans||[]).find(x=>x.id===S.curPlan);
 /* the open plan always mirrors the lineup being edited (Vinnie: tabs + automatic saving) */
 function syncPlan(){const pl=curPlanObj();if(pl)Object.assign(pl,planSnap())}
@@ -874,7 +894,7 @@ function workText(r){const L=[`Work team${r.time?' · '+fmtT(r.time):''}${evLabe
  for(let s=0;s<3;s++){const a=WJOBS.map(([k,n])=>{const v=workGet(r,s,k);return v?`${n}: ${pnn(v)}`:''}).filter(Boolean);if(a.length)L.push(`Set ${s+1}: `+a.join(' · '))}return L.join('\n')}
 function startRow(r){const m=M();if(m.pts.length||m.errs.length){S.matches.unshift(clone(m));S.matches=S.matches.slice(0,40)}
  const n=newMatch(m);n.opp=r.opp||'';n.type='Tournament';n.when=r.time?dayDate()+'T'+r.time:'';n.fmt=r.fmt||'bo3';if(evLabel())n.event=evLabel();S.match=n;r.mid=n.id;const p0=rowPlan(r,0);
- const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];if(p0)applyPlan(p0);S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=false;delete x.ret;delete x.skip});syncDs(g.rot);save()}
+ const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];if(p0)applyPlan(p0);S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=!!x.st;delete x.hold;delete x.ret;delete x.skip});syncDs(g.rot);save()}
 
 /* ---------- lineup editor ---------- */
 const LIB=new Set(['L','L2']);
@@ -886,7 +906,7 @@ function optsPref(sel,blank,skip,pref,lab){const ok=p=>(!p.out&&!(skip&&skip.has
 const roleSkip=k=>new Set(Object.entries(S.roles).filter(([r])=>r!==k&&(LIB.has(k)||LIB.has(r))).map(([,v])=>v));
 const boxSubs=k=>S.subs.filter(r=>r.out===k&&!r.auto&&!r.adhoc),boxAll=k=>[...boxSubs(k),...(S.parked||[]).filter(r=>r.out===k).map(r=>({...r,_off:1}))].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
 function gridBox(k){const i=SPOT.indexOf(k),p=P(S.roles[k]),dr=k==='OH2'?dsRule():null;
- const subs=boxAll(k).map(r=>`<div class="gsub${r._off?' goff':''}${P(r.inp)?'':' unp'}"><b>⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'Pick a player'}</b><small>${r._off?'not active':r.when==='always'?'always':MIDR.has(k)&&r.when==='back'?'serves for her':r.when+' row'}${r.on?' <span class="gst">STARTS</span>':''}</small></div>`).join('')
+ const subs=boxAll(k).map(r=>`<div class="gsub${r._off?' goff':''}${P(r.inp)?'':' unp'}"><b>⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'Pick a player'}</b><small>${r._off?'not active':whenLab(r,k)}${r.st?' <span class="gst">STARTS</span>':''}</small></div>`).join('')
   +(dr?`<div class="gsub${P(dr.inp)?'':' unp'}"><b>⇄ ${P(dr.inp)?'#'+esc(P(dr.inp).num)+' '+esc(P(dr.inp).name):'Pick a player'}</b><small>DS swap, front</small></div>`:'');
  return`<button class="gbox${i===0?' gsrv':''}${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">${ROMAN[i]}${i===0?' · serves':''}</span><span class="gnum">${p?esc(p.num):'—'}</span><span class="gnm">${p?esc(p.name):'Tap to pick'}</span><span class="gpos">${PABB[k]}</span>${subs}</button>`}
 function libBox(k){const p=P(S.roles[k]),sv=k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'),i=SPOT.indexOf(sv);
@@ -897,12 +917,12 @@ function boxPanel(k,lk){const def=ROLES.find(x=>x[0]===k),i=SPOT.indexOf(k),lib=
  const midNote=MIDR.has(k)?`<p class="hint">In the back row the libero plays for her. ${libServes(k)?'The libero also serves for her, so a "to serve for her" sub never comes in.':`A "to serve for her" sub comes in only to serve (R${i+1}), then the libero takes the back row. To give someone minutes here, use <b>always</b>.`}</p>`:'';
  const subRows=boxAll(k).map(r=>`<div class="subrow bsub${r._off?' boff':''}" data-id="${r.id}">
    <label>Sub<select data-f="inp" aria-label="Player coming in">${r.inp?'':'<option value="" selected>— pick a player —</option>'}${lib?optsPref(r.inp,false,null,p=>p.lib,'Liberos'):optsSub(r.inp,k,p=>p.ds,'DS players')}</select></label>
-   ${lib?'':`<label>She plays<select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([w,v])=>`<option value="${w}" ${w===r.when?'selected':''}>${MIDR.has(k)&&w==='back'?'to serve for her':v.replace('when ','')}</option>`).join('')}</select></label>`}
+   ${lib?'':`<label>She plays<select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([w,v])=>`<option value="${w}" ${w===r.when?'selected':''}>${MIDR.has(k)&&w==='back'?'to serve for her':v}</option>`).join('')}</select></label>`}
    ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter here, so this sub does nothing.</p>':''}
    ${r.inp&&r.inp!==S.roles[k]&&SPOT.some(x=>x!==k&&S.roles[x]===r.inp)?`<p class="warn" style="grid-column:1/-1;margin:0">${esc(pnn(r.inp))} starts in another spot. Under USAV a player plays one spot per set, so pick someone else.</p>`:''}
    ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">A DS for an outside goes in only when that outside is in the back row. Pick back row.</p>':''}
    ${r.when==='back'&&!lib&&!MIDR.has(k)?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> Let ${esc(pnn(S.roles[r.out]))} serve first, then ${esc(pnn(r.inp))} comes in</label>`:''}
-   <div class="subact"><label class="ck"><input type="checkbox" data-f="act" ${r._off?'':'checked'}> Active</label><label class="ck"><input type="checkbox" data-f="on" ${r.on?'checked':''} ${r._off?'disabled':''}> On court (starts)</label><button class="x" data-delsub="${r.id}" aria-label="Remove sub">× Remove</button></div></div>`).join('');
+   <div class="subact"><label class="ck"><input type="checkbox" data-f="act" ${r._off?'':'checked'}> Active</label><label class="ck"><input type="checkbox" data-f="on" ${r.st?'checked':''} ${r._off?'disabled':''}> On court (starts)</label><button class="x" data-delsub="${r.id}" aria-label="Remove sub">× Remove</button></div></div>`).join('');
  const lsel=lib?`<label>Serves for<select id="${k==='L'?'optLsrv':'optLsrv2'}">${[...SPOT.map((s,j)=>[s,`${ROMAN[j]} · ${P(S.roles[s])?'#'+P(S.roles[s]).num+' '+P(S.roles[s]).name:'(empty)'}`]),['none','Nobody']].map(([v,n])=>`<option value="${v}" ${v===(k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'))?'selected':''}>${n}</option>`).join('')}</select></label>`:'';
  return`<div class="bpan" role="dialog" aria-label="${esc(def[1])}"><div class="bpbox"><div class="dhead"><b>${lib?def[1]:ROMAN[i]+' · '+esc(def[1].replace(/^\d · /,''))}</b><button class="x" data-boxclose="1" aria-label="Close">×</button></div>
  <p class="bpd">${esc(def[2])}</p><fieldset class="lkf" ${lk?'disabled':''}>
@@ -1024,18 +1044,18 @@ function renderSetup(){
   <label>Our team name (score label)<input type="text" id="cfTeam" maxlength="20" value="${esc(S.cfg?.team||'')}" placeholder="e.g. Reef"></label><p class="hint">The score shows the first 4 letters. Blank shows "Us".</p>
   <label>Appearance<select id="cfTheme">${[['auto','Match my phone'],['light','Always light'],['dark','Always dark']].map(([v,n])=>`<option value="${v}" ${(S.cfg?.theme||'auto')===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <label class="ck"><input type="checkbox" id="cfLarge" ${S.cfg?.large?'checked':''}> Large text (names, popups, reminders)</label>
-  <label>Subs allowed per set<select id="cfMax">${[['15','15 (USAV standard)'],['12','12'],['18','18'],['6','6'],['0','No limit']].map(([v,n])=>`<option value="${v}" ${String(S.cfg?.subMax??15)===v?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Subs allowed per set<select id="cfMax">${[['15','15 (USAV standard)'],['12','12'],['18','18'],['6','6 (USAV 15.6f limits)'],['0','No limit']].map(([v,n])=>`<option value="${v}" ${String(S.cfg?.subMax??15)===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.38.2</p>`;
+ <p class="ver">App version 0.39</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
  else if(t.dataset.f==='act'&&t.closest('.subrow')){const id=t.closest('.subrow').dataset.id;S.parked=S.parked||[];
   if(t.checked){const r=S.parked.find(x=>x.id===id);if(r){S.parked=S.parked.filter(x=>x!==r);S.subs.push(r)}}
   else{const r=S.subs.find(x=>x.id===id);if(r){if(r.on){const g=S.game;if(g.us||g.them)toast('She was on court; the starter is back in her spot.');}r.on=false;delete r.ret;delete r.skip;S.subs=S.subs.filter(x=>x!==r);S.parked.push(r)}}}
- else if(t.closest('.subrow')){const r=S.subs.find(x=>x.id===t.closest('.subrow').dataset.id)||(S.parked||[]).find(x=>x.id===t.closest('.subrow').dataset.id);const f=t.dataset.f;r[f]=f==='on'||f==='sf'?t.checked:t.value;if(f==='sf'&&!r.sf)delete r.sf;if(f==='out'||f==='inp')r.when=['S1','S2'].includes(r.out)||P(S.roles[r.out])?.ds?'front':'back';if(f==='when'&&dsOH(r)&&r.when==='front')toast('A DS subbing for an outside should be back row only')}
+ else if(t.closest('.subrow')){const r=S.subs.find(x=>x.id===t.closest('.subrow').dataset.id)||(S.parked||[]).find(x=>x.id===t.closest('.subrow').dataset.id);const f=t.dataset.f;r[f]=f==='on'||f==='sf'?t.checked:t.value;if(f==='on'&&t.closest('.bsub')){if(t.checked)r.st=true;else delete r.st}if(f==='sf'&&!r.sf)delete r.sf;if(f==='out'||f==='inp')r.when=['S1','S2'].includes(r.out)||P(S.roles[r.out])?.ds?'front':'back';if(f==='when'&&dsOH(r)&&r.when==='front')toast('A DS subbing for an outside should be back row only')}
  else if(t.id==='ds5on'){if(t.checked){if(!dsRule())S.subs.push({id:'ds5',out:'OH2',inp:'',when:'front',on:false,auto:true,sf:true});const ds=P(S.roles.OH2);if(ds&&!ds.ds){ds.ds=true;ds.dsAuto=true}}else{S.subs=S.subs.filter(r=>r.id!=='ds5');S.roster.forEach(p=>{if(p.dsAuto){p.ds=false;delete p.dsAuto}})}
   const g=S.game;if(!g.us&&!g.them&&!curSet().win)syncDs(g.rot)}
  else if(t.id==='ds5sf'){const r=dsRule();r.sf=t.checked;const g=S.game;if(!g.us&&!g.them&&!curSet().win)syncDs(g.rot)}
