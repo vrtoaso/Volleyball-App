@@ -154,6 +154,17 @@ tbody td:nth-child(2){width:76px}
 .x{min-width:42px;min-height:42px;border:0;background:none;color:var(--mute);font-size:22px}
 .warn{color:var(--lose);font-weight:700;font-size:15px}
 .ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.ptab{font:inherit;font-size:18px;font-weight:800;min-height:48px;padding:6px 16px;border-radius:24px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}.ptab[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#0b1f33}.ptab.add{border-style:dashed}.ptab:disabled{opacity:.45}.plnote{font-size:15px;color:var(--mute)}
+.pllist{display:grid;gap:0;margin:2px 0 6px}.plr{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}.plr:last-child{border-bottom:0}.plr.cur{background:color-mix(in srgb,#f2b705 14%,var(--panel));border-left:5px solid #f2b705;border-radius:8px}
+.plmain{flex:1;min-width:0;display:grid;gap:2px;text-align:left;background:none;border:0;font:inherit;color:var(--ink);padding:10px 6px;min-height:56px}.plmain b{font-size:19px;font-weight:800}.plmain span{font-size:15px;color:var(--mute);font-weight:600}.plmain:disabled{opacity:.45}
+.ptag{font-style:normal;font-size:13px;font-weight:800;padding:1px 7px;border-radius:9px;background:#fde68a;color:#78350f;vertical-align:2px;white-space:nowrap}.ptag.wn{background:#fee2e2;color:#991b1b}
+.pldots{flex:none;width:52px;background:none;border:0;font-size:28px;font-weight:800;color:var(--mute)}
+.plbtns2{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}.plbtns2 .btn{min-height:56px;font-size:18px}.plbtns2 #shOpen{background:var(--acc);color:var(--accInk);border:0;font-size:19px}
+.pmback{position:fixed;inset:0;background:rgba(11,31,51,.45);z-index:6;display:flex;align-items:flex-end;justify-content:center;padding:12px}.pmenu{background:var(--panel);border-radius:16px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 10px 30px #0005}
+.pmt{font-size:15px;font-weight:800;color:var(--mute);padding:12px 16px 6px}.pmenu button{display:block;width:100%;text-align:left;font:inherit;font-size:19px;font-weight:700;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:14px 16px;min-height:52px}.pmenu .d{color:var(--lose)}.pmenu .c{text-align:center;color:var(--mute)}.pmenu button:disabled{opacity:.4}
+.pmbar{display:flex;align-items:center;gap:8px;margin:0 0 4px}.pmbar .hint{margin:0;flex:1}.pmbar b{flex:1;font-size:19px}.lnk{font:inherit;font-size:18px;font-weight:800;color:#2563eb;background:none;border:0;padding:8px 4px;min-height:44px}
+.pmq{display:flex;gap:8px;margin:4px 0}.pmq .btn{flex:1;font-size:16px;min-height:44px}
+.past.pick{display:flex;align-items:center;gap:12px}.pt{display:grid}.pck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);position:relative}.pck.on{background:var(--lose);border-color:var(--lose)}.pck.on:after{content:"✓";color:#fff;position:absolute;left:5px;top:0;font-size:19px;font-weight:800;font-style:normal}
+.pmdel{position:sticky;bottom:8px;margin-top:8px}.pmdel .btn{width:100%}.past b{font-size:18px}.btn.red{background:var(--lose);border-color:var(--lose);color:#fff}.btn.red:disabled{background:var(--line);border-color:var(--line);color:var(--mute)}
 .plbtns{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;margin-top:8px}.plbtns .btn{min-height:46px;font-size:15px;color:var(--mute)}.plbtns #shOpen{min-height:64px;font-size:19px;background:var(--acc);color:var(--accInk);border:0}
 .plrow{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;display:grid;gap:6px}.plh{display:flex;align-items:center;gap:8px;font-size:19px}.pls{color:var(--ink);font-size:18px;font-weight:600;line-height:1.4}
 .plnew{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.plnew input{flex:1;min-width:150px}
@@ -202,7 +213,7 @@ tbody td:nth-child(2){width:76px}
 .grid{display:grid;gap:6px}
 .grid div{font-size:12px;font-weight:700}
 .toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));z-index:9;transform:translateX(-50%);background:var(--bar);color:#fff;padding:4px 4px 4px 16px;border-radius:10px;font-weight:600;display:none;align-items:center;gap:6px;max-width:92vw;width:max-content;cursor:pointer}
-.toast span{padding:6px 0}.toast .tx{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;font-weight:700;padding:0}
+.toast span{padding:6px 0}.toast .tu{flex:none;height:44px;border:0;border-radius:8px;background:none;color:#f5c84c;font:inherit;font-size:20px;font-weight:800;padding:0 12px;margin-left:auto;text-transform:uppercase}.tx{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;font-weight:700;padding:0}
 .opts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .opts label{display:grid;gap:2px;font-size:14px;font-weight:700}
 .big{background:var(--acc);color:var(--accInk);border:0;font-size:18px}
@@ -371,7 +382,7 @@ function fresh(){return{v:1,saved:0,roster:roster0.map(([n,name])=>({id:'p'+n,nu
 let S;
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)return j}catch(e){}return fresh()}
 let dbRef=null,saveT=0;
-function save(){if(S.plans&&S.curPlan)try{syncPlan()}catch(e){}S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function save(){if(S.plans&&S.curPlan)try{syncPlan()}catch(e){}S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));save.w=0}catch(e){if(!save.w){save.w=1;setTimeout(()=>toast('Phone storage is full, so changes are not saving. Back up, then delete old past matches.'),50)}}
  clearTimeout(saveT);saveT=setTimeout(()=>{if(dbRef)dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},900)}
 
 const $=i=>document.getElementById(i);
@@ -431,13 +442,13 @@ function nextSrv(rot){const nr=rot%6+1,keep=S.subs.map(r=>r.on);let plan=null;
 function dsOnAt(rot,serving){const r=dsRule();return rowOf('OH2',rot)==='front'||!!(r&&r.sf&&serving&&SPOT[rot-1]==='OH2')}
 function syncDs(rot,serving){const r=dsRule();if(r)r.on=dsOnAt(rot,serving===undefined?S.game.serve:serving)}/* outside subs are DS subs: back row only (Vinnie's rule) */
 const pnn=id=>{const p=P(id);return p?(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+p.name:'—'};
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#toast');if(t){t.style.display='none';clearTimeout(toast.t);e.stopPropagation()}},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#toast');if(t){t.style.display='none';clearTimeout(toast.t);e.stopPropagation();const u=toast.u;toast.u=null;if(u&&e.target.closest('.tu'))u()}},true);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 function tapOK(id){const n=Date.now();if(tapOK.l===id&&n-tapOK.t<750)return false;tapOK.l=id;tapOK.t=n;return true}
 function tapFx(w){try{const b=$(w?'bWin':'bLose');b.classList.remove('tapfx');void b.offsetWidth;b.classList.add('tapfx');
  document.querySelectorAll('.sline .sc span:'+(w?'first-of-type':'last-of-type')+',#gR .score>div:'+(w?'first-child':'last-child')).forEach(x=>{x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')});
  if(navigator.vibrate)navigator.vibrate(30);else{let h=$('hapt');if(!h){h=document.createElement('label');h.id='hapt';h.style.cssText='position:fixed;left:-99px;opacity:0';h.innerHTML='<input type="checkbox" switch>';document.body.appendChild(h)}h.click()}}catch(e){}}
-function toast(t){const e=$('toast');e.innerHTML='<span></span><button class="tx" aria-label="Close">×</button>';e.firstChild.textContent=t;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function toast(t,undo){const e=$('toast');toast.u=undo||null;e.innerHTML='<span></span>'+(undo?'<button class="tu">Undo</button>':'')+'<button class="tx" aria-label="Close">×</button>';e.firstChild.textContent=t;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none';toast.u=null},undo?7000:2600)}
 
 /* ---------- who is where ---------- */
 const SPOT=['S1','OH1','M1','S2','OH2','M2'];
@@ -686,14 +697,14 @@ $('cfDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.
 function bench(role){const on=new Set(Object.values(occ()));const libs=new Set([S.roles.L,S.roles.L2].filter(Boolean));
  return S.roster.filter(p=>!p.out&&!on.has(p.id)&&!libs.has(p.id))}
 
-function push(){const g=S.game,m=M();g.hist.push(JSON.stringify({g:[g.rot,g.serve,g.us,g.them],sets:m.sets,set:m.set,over:m.over,ne:m.errs.length,nw:(m.wins||[]).length,np:m.pts.length,sb:S.subs,nvi:(m.viol||[]).length,nsub:(m.subsLog||[]).length,lo:m.lastOcc||null,nfx:(m.fixes||[]).length,rl:S.roles,ls:[S.lsrv,S.lsrv2],cp:S.curPlan,lu:m.lineups||null}));if(g.hist.length>400)g.hist.shift()}
+function push(){const g=S.game,m=M();g.hist.push(JSON.stringify({g:[g.rot,g.serve,g.us,g.them],sets:m.sets,set:m.set,over:m.over,ne:m.errs.length,nw:(m.wins||[]).length,np:m.pts.length,sb:S.subs,nvi:(m.viol||[]).length,nsub:(m.subsLog||[]).length,lo:m.lastOcc||null,nfx:(m.fixes||[]).length,rl:S.roles,ls:[S.lsrv,S.lsrv2],cp:S.curPlan,lu:m.lineups||null,pu:[S.curPlan,curPlanObj()?.used??null]}));if(g.hist.length>400)g.hist.shift()}
 function undo(){const g=S.game,m=M(),h=g.hist.pop();if(!h)return;
  if(typeof h!=='string'){[g.rot,g.serve,g.us,g.them]=h;return}
- const d=JSON.parse(h);if('lu' in d){if(d.lu)m.lineups=d.lu;else delete m.lineups}[g.rot,g.serve,g.us,g.them]=d.g;m.sets=d.sets;m.set=d.set;m.over=d.over;m.errs.length=Math.min(m.errs.length,d.ne);if(d.nw!=null&&m.wins)m.wins.length=Math.min(m.wins.length,d.nw);m.pts.length=Math.min(m.pts.length,d.np);
+ const d=JSON.parse(h);if(d.pu){const pl=(S.plans||[]).find(x=>x.id===d.pu[0]);if(pl){if(d.pu[1]==null)delete pl.used;else pl.used=d.pu[1]}}if('lu' in d){if(d.lu)m.lineups=d.lu;else delete m.lineups}[g.rot,g.serve,g.us,g.them]=d.g;m.sets=d.sets;m.set=d.set;m.over=d.over;m.errs.length=Math.min(m.errs.length,d.ne);if(d.nw!=null&&m.wins)m.wins.length=Math.min(m.wins.length,d.nw);m.pts.length=Math.min(m.pts.length,d.np);
  if(d.so)d.so.forEach(([id,on])=>{const r=S.subs.find(x=>x.id===id);if(r)r.on=on});if(d.full&&d.rl){S.roles=d.rl;[S.lsrv,S.lsrv2]=d.ls;S.subs=d.sb;if(d.cp)S.curPlan=d.cp}else if(d.sb){const ids=new Set(d.sb.map(x=>x.id));S.subs=d.sb.concat(S.subs.filter(x=>!x.adhoc&&!ids.has(x.id)))}if(d.nvi!=null&&m.viol){m.viol.length=Math.min(m.viol.length,d.nvi);if(!m.viol.length)delete m.viol}if(d.nsub!=null&&m.subsLog)m.subsLog.length=Math.min(m.subsLog.length,d.nsub);if('lo' in d){if(d.lo)m.lastOcc=d.lo;else delete m.lastOcc}if(d.nfx!=null&&m.fixes){m.fixes.length=Math.min(m.fixes.length,d.nfx);if(!m.fixes.length)delete m.fixes}}
 function step(d){const g=S.game;let i=(g.rot-1)*2+(g.serve?0:1);i=(i+d+12)%12;g.rot=Math.floor(i/2)+1;g.serve=i%2===0}
 function snapLineup(m){const o=occ(),nm=id=>{const p=P(id);return p?`#${p.num} ${p.name}`:''};(m.lineups=m.lineups||[])[m.set]={rot:S.game.rot,sv:S.game.serve?1:0,plan:curPlanObj()?.name||'',on:SPOT.map(k=>[k,nm(o[k])]),lib:[nm(S.roles.L),nm(S.roles.L2)].filter(Boolean)}}
-function score(won,how){const g=S.game,m=M();if(curSet().win)return;if(!m.pts.some(x=>x.s===m.set))try{snapLineup(m)}catch(e){}commitSubs();peek=0;
+function score(won,how){const g=S.game,m=M();if(curSet().win)return;const cpu=curPlanObj();if(cpu)cpu.used=Date.now();if(!m.pts.some(x=>x.s===m.set))try{snapLineup(m)}catch(e){}commitSubs();peek=0;
  m.pts.push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,w:won?1:0,ln:m.lastOcc,al:actL(),...(how?{how}:{})});
  if(won){g.us++;if(!g.serve){g.rot=g.rot%6+1;g.serve=true}}else{g.them++;if(g.serve)g.serve=false}
  S.subs.forEach(r=>{if(r.skip&&rowOf(r.out,g.rot)!==wantRow(r))delete r.skip;if(r.hold&&rowOf(r.out,g.rot)===r.when)delete r.hold});
@@ -814,9 +825,16 @@ function renderMatch(){const m=M(),v=viewId&&S.matches.find(x=>x.id===viewId);
   <label>Format<select id="mFmt">${Object.entries(FMT).map(([k,[n]])=>`<option value="${k}" ${k===m.fmt?'selected':''}>${n}</option>`).join('')}</select></label></div>${btns}</div>`,
   setup=typeCard+(sched?dayCard()+cur:cur);
  $('matchWrap').innerHTML=BACK+(v?`<button class="btn" id="backCur">◀ Back to current match</button>${summary(v,false)}`:`${live?thisSet(m)+summary(m,true)+'<h3 class="sechead">Setup</h3>'+setup:setup+summary(m,true)}
- ${S.matches.length?`<div class="card"><h2>Past matches</h2>${S.matches.map(x=>`<button class="past" data-view="${x.id}"><b>${esc(x.opp?'vs '+x.opp:'Match')}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.errs.length} errors</span></button>`).join('')}
-  <p class="hint">Tap a match to see it (Delete this match is inside). Past matches never change the current match's stats.</p>
-  <div class="opts">${S.matches.some(isTest)?`<button class="btn" id="delTests">Delete matches named "test" (${S.matches.filter(isTest).length})</button>`:''}<button class="btn" id="delAll">Delete all past matches</button></div></div>`:''}`)+BACK2;foldMatch(!v&&live)}
+ ${S.matches.length?pastCard():''}`)+BACK2;foldMatch(!v&&live)}
+let pmSel=null;const isJunk=x=>isTest(x)||!x.pts.length;
+function pastCard(){const sel=pmSel,n=sel?sel.size:0,junk=S.matches.filter(isJunk).length;
+ return `<div class="card pmcard"><h2>Past matches (${S.matches.length})</h2>
+  <div class="pmbar">${sel?`<b>${n} selected</b><button class="lnk" id="pmCancel">Cancel</button>`:`<span class="hint">Tap a match to see it.</span><button class="lnk" id="pmSel">Select</button>`}</div>
+  ${sel?`<div class="pmq"><button class="btn" id="pmAll">${n===S.matches.length?'Select none':'Select all'}</button>${junk?`<button class="btn" id="pmJunk">Select tests &amp; empty (${junk})</button>`:''}</div>`:''}
+  ${S.matches.map(x=>{const on=sel?.has(x.id);return`<button class="past${sel?' pick':''}" ${sel?`data-pmp="${x.id}" aria-pressed="${!!on}"`:`data-view="${x.id}"`}>${sel?`<i class="pck${on?' on':''}" aria-hidden="true"></i>`:''}<span class="pt"><b>${esc(x.opp?'vs '+x.opp:'Match')}${isTest(x)?' <em class="ptag">test</em>':''}</b> <span>${esc([x.type,fmtWhen(x.when)].filter(Boolean).join(' · '))}</span> <span>${esc(result(x))} · ${x.pts.length?x.errs.length+' errors':'no rallies'}</span></span></button>`}).join('')}
+  ${sel?`<div class="pmdel"><button class="btn big red" id="pmDel" ${n?'':'disabled'}>${n?`Delete ${n} match${n===1?'':'es'}`:'Tick matches to delete'}</button></div>`:`<p class="hint">Past matches never change the current match's stats. The app keeps the newest ${MAXM}.</p>`}</div>`}
+function delMatches(ids){const before=clone(S.matches),n=ids.length;S.matches=S.matches.filter(x=>!ids.includes(x.id));pmSel=null;viewId=null;save();renderMatch();
+ toast(`Deleted ${n} match${n===1?'':'es'}`,()=>{S.matches=before;save();renderMatch();toast('Restored')})}
 const BACK='',BACK2='<div class="backbar"><button class="btn big" data-v="game">Back to court</button></div>';
 $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,k]=e.target.dataset.wk.split('|'),r=S.day.rows.find(x=>x.id===id);r.work=r.work||[{},{},{}];r.work[+s][k]=e.target.value;if(!e.target.value)delete r.work[+s][k];save();return renderMatch()}
  if(e.target.id==='mPick'){const m=M(),r=S.day.rows.find(x=>x.id===e.target.value);if(!r)return renderMatch();if(m.pts.length||m.errs.length){toast('Rallies are already logged for this match. Tap Start on that row instead: it saves this match first.');return renderMatch()}pickRow(r);renderMatch();return toast(`This is ${r.opp?'vs '+r.opp:'that match'}${rowPlan(r,0)?' · '+(S.plans.find(x=>x.id===rowPlan(r,0))?.name||''):''}`)}
@@ -847,14 +865,19 @@ $('matchWrap').addEventListener('click',async e=>{const b=e.target.closest('butt
  const mm=id=>id===M().id?M():S.matches.find(x=>x.id===id);
  if(b.dataset.copy)return shareText(mm(b.dataset.copy));
  if(b.dataset.spdf){if(!window.jspdf)return toast('The PDF maker did not load. Reload the app.');const m=mm(b.dataset.spdf);return saveFile(summaryPdf(m).output('blob'),fileName(m,'pdf'),'Match summary')}
- if(b.id==='delTests'||b.id==='delAll'){const n=b.id==='delAll'?S.matches.length:S.matches.filter(isTest).length;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to delete ${n} match${n===1?'':'es'}`;return}
-  S.matches=b.id==='delAll'?[]:S.matches.filter(x=>!isTest(x));viewId=null;save();renderMatch();return toast(`Deleted ${n} match${n===1?'':'es'}. Download a backup first next time if you might want them.`)}
- if(b.dataset.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}S.matches=S.matches.filter(x=>x.id!==b.dataset.del);viewId=null;save();return renderMatch()}
+ if(b.id==='pmSel'){pmSel=new Set();return renderMatch()}
+ if(b.id==='pmCancel'){pmSel=null;return renderMatch()}
+ if(b.id==='pmAll'){pmSel=pmSel.size===S.matches.length?new Set():new Set(S.matches.map(x=>x.id));return renderMatch()}
+ if(b.id==='pmJunk'){S.matches.filter(isJunk).forEach(x=>pmSel.add(x.id));return renderMatch()}
+ if(b.dataset.pmp){const id=b.dataset.pmp;pmSel.has(id)?pmSel.delete(id):pmSel.add(id);const on=pmSel.has(id);b.setAttribute('aria-pressed',on);b.querySelector('.pck').classList.toggle('on',on);const c=b.closest('.card'),n=pmSel.size;c.querySelector('.pmbar b').textContent=n+' selected';const d=$('pmDel');d.disabled=!n;d.textContent=n?`Delete ${n} match${n===1?'':'es'}`:'Tick matches to delete';const a=$('pmAll');if(a)a.textContent=n===S.matches.length?'Select none':'Select all';return}
+ if(b.id==='pmDel'){return delMatches([...pmSel])}
+ if(b.dataset.del){return delMatches([b.dataset.del])}
  if(b.dataset.mtype){const m=M();m.type=b.dataset.mtype;save();return renderMatch()}
  if(b.id==='mClr'){const m=M();if(!b.dataset.sure){b.dataset.sure=1;b.textContent=m.pts.length||m.errs.length?'Tap again: delete this match':'Tap again to clear';return}freshMatch(false);renderMatch();return toast('Match cleared. Its schedule row can be started again.')}
  if(b.id==='mNew'){const m=M();if(!b.dataset.sure&&(m.pts.length||m.errs.length)){b.dataset.sure=1;b.textContent='Tap again: save this match and start fresh';return}
   const had=freshMatch(true);renderMatch();toast(had?`Saved ${m.opp?'the '+m.opp+' match':'that match'} to Past matches. Enter the next opponent above.`:'New match ready. Enter the opponent above.')}});
-function freshMatch(keep){const m=M(),had=!!(m.pts.length||m.errs.length);if(keep&&had){S.matches.unshift(JSON.parse(JSON.stringify(m)));S.matches=S.matches.slice(0,40)}
+const MAXM=150;function trimMatches(){if(S.matches.length>MAXM){const n=S.matches.length-MAXM;S.matches=S.matches.slice(0,MAXM);setTimeout(()=>toast(`Removed the ${n} oldest past match${n===1?'':'es'} (the app keeps ${MAXM}). Back up often to keep everything.`),300)}}
+function freshMatch(keep){const m=M(),had=!!(m.pts.length||m.errs.length);if(keep&&had){S.matches.unshift(JSON.parse(JSON.stringify(m)));trimMatches()}
  if(!keep)(S.day?.rows||[]).forEach(x=>{if(x.mid===m.id)delete x.mid});S.match=newMatch(m);const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=!!x.st;delete x.hold;delete x.ret;delete x.skip});try{syncDs(g.rot)}catch(e){}peek=0;save();return keep&&had}
 
 /* ---------- lineup plans and the day schedule ---------- */
@@ -912,10 +935,34 @@ function workHtml(r){const s=S.ui?.wtab?.[r.id]||0,here=S.roster.filter(p=>!p.ou
  <div class="opts">${s?`<button class="btn" data-wswap="${r.id}|${s}">New line judges for set ${s+1}</button>`:''}<button class="btn" data-wshare="${r.id}">Share with the team</button></div></div>`}
 function workText(r){const L=[`Work team${r.time?' · '+fmtT(r.time):''}${evLabel()?' · '+evLabel():''}`];
  for(let s=0;s<3;s++){const a=WJOBS.map(([k,n])=>{const v=workGet(r,s,k);return v?`${n}: ${pnn(v)}`:''}).filter(Boolean);if(a.length)L.push(`Set ${s+1}: `+a.join(' · '))}return L.join('\n')}
-function startRow(r){const m=M();if(m.pts.length||m.errs.length){S.matches.unshift(clone(m));S.matches=S.matches.slice(0,40)}
+function startRow(r){const m=M();if(m.pts.length||m.errs.length){S.matches.unshift(clone(m));trimMatches()}
  const n=newMatch(m);n.opp=r.opp||'';n.type='Tournament';n.when=r.time?dayDate()+'T'+r.time:'';n.fmt=r.fmt||'bo3';if(evLabel())n.event=evLabel();S.match=n;r.mid=n.id;const p0=rowPlan(r,0);
  const g=S.game;g.us=0;g.them=0;g.rot=S.start.rot;g.serve=S.start.serve;g.hist=[];if(p0)applyPlan(p0);S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>{if(x.id!=='ds5')x.on=!!x.st;delete x.hold;delete x.ret;delete x.skip});syncDs(g.rot);save()}
 
+/* ---------- lineup plans list (0.42) ---------- */
+function planShort(pl){return SPOT.map(r=>pl.roles[r]?sname(P(pl.roles[r])):'—').join(', ')+(pl.roles.L?' · L '+sname(P(pl.roles.L)):'')}
+function planCreated(pl){const t=+String(pl.id).replace(/\D/g,'');return t>1e12?t:0}
+function dShort(t){return new Date(t).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}
+function uniqName(nm,skip){const names=new Set((S.plans||[]).filter(x=>x.id!==skip).map(x=>x.name));if(!names.has(nm))return nm;const base=nm.replace(/\s*\(\d+\)$/,'');let k=2;while(names.has(`${base} (${k})`))k++;return `${base} (${k})`}
+function planOrder(){const pls=[...(S.plans||[])],k=x=>x.used||planCreated(x)||0;return[...pls.filter(x=>x.pin),...pls.filter(x=>!x.pin).sort((a,b)=>k(b)-k(a))]}
+let plMore=false;
+function planCardHtml(lk,miss){const ord=planOrder(),SHOW=4;let vis=ord;const hid=ord.length-SHOW;if(!plMore&&ord.length>SHOW+1){vis=ord.slice(0,Math.max(SHOW,ord.filter(x=>x.pin).length));if(!vis.some(x=>x.id===S.curPlan))vis.push(ord.find(x=>x.id===S.curPlan))}vis=vis.filter(Boolean);
+ const more=ord.length-vis.length;
+ const row=pl=>{const cur=pl.id===S.curPlan,mi=planMissing(pl),ns=pl.subs.filter(r=>!r.auto).length;const meta=[pl.used?'Used '+dShort(pl.used):'Never used'+(planCreated(pl)?' · made '+dShort(planCreated(pl)):''),ns?ns+' sub'+(ns===1?'':'s'):''].filter(Boolean).join(' · ');
+  return `<div class="plr${cur?' cur':''}"><button class="plmain" data-ptab="${pl.id}" ${lk&&!cur?'disabled':''}><b>${pl.pin?'<span class="pin" aria-label="Pinned">📌</span> ':''}${esc(pl.name)}${cur?' <em class="ptag ed">editing</em>':''}${mi.length?` <em class="ptag wn">⚠ ${esc(mi.map(pname).join(', '))} out</em>`:''}</b><span>${esc(planShort(pl))}</span><span>${esc(meta)}</span></button><button class="pldots" data-pmenu="${pl.id}" aria-label="More for ${esc(pl.name)}">⋯</button></div>
+  ${S.ui?.ren===pl.id?`<div class="plnew"><input type="text" id="plRenIn" value="${esc(pl.name)}" aria-label="Plan name" maxlength="30"><button class="btn add" id="plRenOk" data-rid="${pl.id}">Save name</button></div>`:''}`};
+ const mp=S.ui?.pmenu&&(S.plans||[]).find(x=>x.id===S.ui.pmenu);
+ return `<div class="card"><h2>Lineup plans</h2>
+  <div class="pllist">${vis.map(row).join('')}</div>
+  ${more>0?`<button class="linkb" id="plMore">Show ${more} more ▾</button>`:plMore&&ord.length>SHOW+1?'<button class="linkb" id="plMore">Show fewer ▴</button>':''}
+  ${miss.length?`<p class="warn">${esc(miss.map(pname).join(', '))} not here today</p>`:''}
+  <p class="plnote">Tap a plan to use and edit it. Edits below save to <b>${esc(curPlanObj()?.name||'')}</b>.${lk?' Switching plans is off during a set.':''}</p>
+  <div class="plbtns2"><button class="btn" id="shOpen">Lineup sheet</button><button class="btn" id="plNew">+ New plan</button></div>
+  ${mp?`<div class="pmback" id="pmBack"><div class="pmenu" role="menu" aria-label="${esc(mp.name)}"><div class="pmt">${esc(mp.name)}</div>
+   ${mp.id!==S.curPlan?`<button data-pact="use" ${lk?'disabled':''}>✎ Use and edit this plan</button>`:''}
+   <button data-pact="ren">Rename</button><button data-pact="copy">Make a copy</button><button data-pact="pin">${mp.pin?'Unpin':'📌 Pin to top'}</button>
+   ${(S.plans||[]).length>1?`<button data-pact="del" class="d" ${lk&&mp.id===S.curPlan?'disabled':''}>Delete</button>`:''}<button data-pact="close" class="c">Cancel</button></div></div>`:''}
+ </div>`}
 /* ---------- lineup editor ---------- */
 const LIB=new Set(['L','L2']);
 const ROMAN=['I','II','III','IV','V','VI'];
@@ -970,7 +1017,7 @@ function cardSum(k){const sn=id=>sname(P(id));
  if(k==='team'){const h=S.roster.filter(p=>!p.out),g=S.roster.filter(p=>p.out);return `${h.length} of ${S.roster.length} here`+(g.length?` · Out: ${g.map(p=>p.name).join(', ')}`:'')}
  if(k==='lineup'){return planSum(planSnap())+(S.roles.L2?', '+sn(S.roles.L2)+' (L2)':'')+(lineupLocked()?' · locked':'')}
  if(k==='subs'){const l=S.subs.filter(r=>!r.auto&&!r.adhoc&&P(r.inp));return l.length?`${l.length} · `+l.slice(0,2).map(r=>`${sn(r.inp)} for ${sn(S.roles[r.out])}${r.when!=='always'?', '+r.when:''}`).join(' · ')+(l.length>2?' …':''):'None yet'}
- if(k==='plans'){const p=S.plans||[],c=curPlanObj();return`Editing ${c?c.name:'—'}${p.length>1?' · '+p.length+' plans: '+p.map(x=>x.name).join(', '):''}`}
+ if(k==='plans'){const p=S.plans||[],c=curPlanObj();return`Editing ${c?c.name:'—'}${p.length>1?' · '+p.length+' plans':''}`}
  if(k==='start')return `Rotation ${S.start.rot} · ${S.start.serve?'serving':'receiving'} first`;
  if(k==='settings'){const c=S.cfg||{};return [({auto:'Match my phone',light:'Always light',dark:'Always dark'})[c.theme||'auto'],c.large?'Large text':'',c.upright?'Stay upright':'',c.wake?'Keep awake':'',`${c.subMax??15?(c.subMax??15)+' subs per set':'No sub limit'}`].filter(Boolean).join(' · ')}
  if(k==='backup')return 'Save or restore this phone\'s data';return''}
@@ -1027,12 +1074,7 @@ function renderSetup(){
   <div class="opts"><button class="btn add" id="addP">Add a player</button>${gone.length?'<button class="btn add" id="allHere">Mark everyone here</button>':''}</div></div>`;
  const pls=S.plans||[];
  const cp=curPlanObj(),miss=cp?planMissing(cp):[];
- const planCard=`<div class="card"><h2>Lineup plans</h2>
-  <div class="ptabs">${pls.map(pl=>`<button class="ptab" data-ptab="${pl.id}" aria-pressed="${pl.id===S.curPlan}" ${lk&&pl.id!==S.curPlan?'disabled':''}>${esc(pl.name)}${planMissing(pl).length?' ⚠':''}</button>`).join('')}<button class="ptab add" id="plNew">+ New plan</button></div>
-  ${S.ui?.ren?`<div class="plnew"><input type="text" id="plRenIn" value="${esc(cp?.name||'')}" aria-label="Plan name"><button class="btn add" id="plRenOk">Save name</button></div>`:''}
-  ${cp?`<div class="pls">${esc(planSum(cp))}</div>`:''}<p class="plnote">Edits below save to <b>${esc(cp?.name||'')}</b>.${lk?' Switching plans is off during a set.':''}</p>
-  ${miss.length?`<p class="warn">${esc(miss.map(pname).join(', '))} not here today</p>`:''}
-  <div class="plbtns"><button class="btn" id="shOpen">Lineup sheet</button>${S.ui?.ren?'<span></span>':'<button class="btn" id="plRen">Rename</button>'}${pls.length>1?'<button class="btn" id="plDel">Delete</button>':'<span></span>'}</div></div>`;
+ const planCard=planCardHtml(lk,miss);
  const bk=S.ui?.box&&!S.ui?.listv&&(SPOT.includes(S.ui.box)||LIB.has(S.ui.box))?S.ui.box:null;
  $('setupWrap').innerHTML=(bk?boxPanel(bk,lk):'')+rosterCard+planCard+`
  <div class="card"><h2>Starting lineup</h2>${lk?`<p class="lockn">Locked during set ${M().set+1} so a mis-tap can't move players. It unlocks between sets. <button class="btn" id="lkEdit">Edit</button></p>`:''}${S.ui?.listv?'':sheetGrid()}<button class="linkb" id="lvTog">${S.ui?.listv?'Back to sheet view':'List view'}</button>${S.ui?.listv?'':''}<fieldset class="lkf" ${lk?'disabled':''} ${S.ui?.listv?'':'style="display:none"'}><p>In serving order.</p>
@@ -1068,7 +1110,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.41</p>`;
+ <p class="ver">App version 0.42</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -1099,7 +1141,7 @@ $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn
  save();renderSetup()});
 $('setupWrap').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr[data-id]');if(!tr)return;if(t.type==='checkbox')return;const p=P(tr.dataset.id);p[t.dataset.f]=t.value.trim();save()});
 $('setupWrap').addEventListener('focusout',e=>{if(e.target.closest('tr[data-id]'))setTimeout(()=>{if(!$('setupWrap').contains(document.activeElement)||!document.activeElement.closest('tr'))renderSetup()},0)});
-$('setupWrap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+$('setupWrap').addEventListener('click',e=>{if(e.target.id==='pmBack'){S.ui.pmenu=null;return renderSetup()}const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ck){S.ui=S.ui||{};S.ui.open=S.ui.open||{};S.ui.open[b.dataset.ck]=!S.ui.open[b.dataset.ck];save();b.closest('.card').classList.toggle('shut');b.setAttribute('aria-expanded',String(!!S.ui.open[b.dataset.ck]));return}
  if(b.id==='shOpen')return openSheet();
  if(b.dataset.box){S.ui=S.ui||{};S.ui.box=b.dataset.box;renderSetup();return}
@@ -1107,11 +1149,22 @@ $('setupWrap').addEventListener('click',e=>{const b=e.target.closest('button');i
  if(b.id==='lvTog'){S.ui=S.ui||{};S.ui.listv=!S.ui.listv;S.ui.box=null;save();renderSetup();return}
  if(b.dataset.addsub){const k=b.dataset.addsub;S.subs.push({id:'s'+Date.now(),out:k,inp:'',when:['S1','S2'].includes(k)?'front':LIB.has(k)?'always':'back',on:false});save();renderSetup();return}
  const two=(txt)=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=txt;return false};
- if(b.id==='plNew'){S.plans=S.plans||[];const used=new Set(S.plans.map(x=>x.name));let c=0;while(used.has('Plan '+String.fromCharCode(65+c))&&c<25)c++;const nm='Plan '+String.fromCharCode(65+c);
+ if(b.id==='plNew'){if(lineupLocked())return toast('Switching plans is off during a set.');S.plans=S.plans||[];const used=new Set(S.plans.map(x=>x.name));let c=0;while(used.has('Plan '+String.fromCharCode(65+c))&&c<25)c++;const nm=uniqName('Plan '+String.fromCharCode(65+c));
   const pl={id:'pl'+Date.now(),name:nm,...planSnap()};S.plans.push(pl);S.curPlan=pl.id;S.ui=S.ui||{};S.ui.open=S.ui.open||{};S.ui.open.lineup=true;save();renderSetup();return toast(`${nm} is a copy. Change the lineup below and it saves to ${nm}.`)}
  if(b.dataset.ptab){if(b.dataset.ptab===S.curPlan)return;if(lineupLocked())return toast('Switching plans is off during a set.');applyPlan(b.dataset.ptab);save();renderSetup();return toast(`Now using ${curPlanObj().name}`)}
- if(b.id==='plRen'){S.ui=S.ui||{};S.ui.ren=1;renderSetup();$('plRenIn')?.focus();return}
- if(b.id==='plRenOk'){const nm=($('plRenIn').value||'').trim();S.ui.ren=0;if(nm)curPlanObj().name=nm;save();renderSetup();return}
+ if(b.id==='plMore'){plMore=!plMore;return renderSetup()}
+ if(b.dataset.pmenu){S.ui=S.ui||{};S.ui.pmenu=b.dataset.pmenu;return renderSetup()}
+ if(b.dataset.pact){const id=S.ui.pmenu,pl=(S.plans||[]).find(x=>x.id===id),a=b.dataset.pact;S.ui.pmenu=null;if(!pl||a==='close')return renderSetup();
+  if(a==='use'){if(lineupLocked())return renderSetup(),toast('Switching plans is off during a set.');applyPlan(id);save();renderSetup();return toast(`Now using ${pl.name}`)}
+  if(a==='ren'){S.ui.ren=id;renderSetup();$('plRenIn')?.focus();$('plRenIn')?.select();return}
+  if(a==='pin'){pl.pin=!pl.pin;save();renderSetup();return toast(pl.pin?`${pl.name} pinned to the top`:`${pl.name} unpinned`)}
+  if(a==='copy'){if(id===S.curPlan)syncPlan();const nm=uniqName(pl.name);const c={...clone(pl),id:'pl'+Date.now(),name:nm};delete c.used;delete c.pin;S.plans.splice(S.plans.indexOf(pl)+1,0,c);save();renderSetup();return toast(`Made ${nm}. Tap it to use and edit it.`)}
+  if(a==='del'){if(id===S.curPlan&&lineupLocked())return renderSetup(),toast('Deleting the plan in use is off during a set.');
+   const before={plans:clone(S.plans),rows:clone((S.day?.rows||[]).map(r=>r.plans||null)),cur:S.curPlan};
+   S.plans=S.plans.filter(x=>x.id!==id);(S.day?.rows||[]).forEach(r=>{if(r.plans)r.plans=r.plans.map(x=>x===id?'':x)});if(id===before.cur)applyPlan(planOrder()[0].id);save();renderSetup();
+   return toast(`Deleted ${pl.name}`,()=>{S.plans=before.plans;(S.day?.rows||[]).forEach((r,i)=>{if(before.rows[i])r.plans=before.rows[i]});if(S.curPlan!==before.cur&&!lineupLocked())applyPlan(before.cur);save();renderSetup();toast('Restored '+pl.name)})}
+  return renderSetup()}
+ if(b.id==='plRenOk'){const pl=(S.plans||[]).find(x=>x.id===b.dataset.rid)||curPlanObj(),nm=($('plRenIn').value||'').trim();S.ui.ren=0;if(nm&&pl)pl.name=uniqName(nm,pl.id);save();renderSetup();if(nm&&pl&&pl.name!==nm)toast(`${nm} was taken, so this is ${pl.name}`);return}
  if(b.id==='plDel'){if(!two('Tap again to delete '+curPlanObj().name))return;if(lineupLocked())return toast('Deleting the plan in use is off during a set.');const gone=S.curPlan;S.plans=S.plans.filter(x=>x.id!==gone);(S.day?.rows||[]).forEach(r=>{if(r.plans)r.plans=r.plans.map(x=>x===gone?'':x)});applyPlan(S.plans[0].id);save();renderSetup();return toast('Deleted. Now using '+curPlanObj().name)}
  if(b.id==='lkEdit'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to edit during the set';return}const m=M();S.ui=S.ui||{};S.ui.unlock=m.id+'|'+m.set;save();renderSetup();toast('Lineup unlocked for this set');return}
  if(b.id==='bkSave'){saveFile(backupBlob(),`rotations_backup_${new Date().toLocaleDateString('en-CA')}.json`,'Rotations backup');return}
@@ -1255,7 +1308,7 @@ window.__summaryPdf=summaryPdf;window.__S=()=>S;window.__restore=restore;
 const VIEWS=['game','match','setup','pdf'];
 function show(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
- ({game:renderGame,setup:renderSetup,pdf:renderPdf,match:renderMatch})[v]();
+ ({game:renderGame,setup:renderSetup,pdf:renderPdf,match:renderMatch})[v]();try{altBadge()}catch(e){}
  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v))show(v)});
 
