@@ -374,7 +374,7 @@ function ordE(isSrv,row,serving,setter){let l=(isSrv?OE.srv:OE[row]||OE.back).fi
 const wantRow=r=>r.when==='always'?(P(r.inp)?.ds?'back':'front'):r.when;
 function planIn(r){return!r.adhoc&&!r.auto&&!r.on&&(r.when==='front'||r.when==='back'||(r.when==='always'&&SPOT.includes(r.out)))&&P(r.inp)&&!P(r.inp).out&&r.inp!==S.roles[r.out]&&!(r.out==='OH2'&&r.when==='back'&&dsRule()?.inp)}
 const MIDR=new Set(['M1','M2']);
-function subsUsedTxt(){const m=M(),max=+(S.cfg?.subMax??15),u=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;return max?`${u} of ${max} subs used`:`${u} subs used`}
+function subsUsedTxt(){const m=M(),max=+(S.cfg?.subMax??15),u=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;return max?`${u}/${max} subs`:`${u} subs`}
 function libServes(sp){const ok=k=>S.roles[k]&&P(S.roles[k])&&!P(S.roles[k]).out;return((S.lsrv||'M1')===sp&&ok('L'))||(!!S.roles.L2&&S.lsrv2===sp&&ok('L2'))}
 /* a middle's back row is covered by the libero, so a back-row sub for a middle only comes in to serve for her */
 function dueAt(r,rot,serving){if(r.id==='ds5')return dsOnAt(rot,serving);if(r.when==='always')return rowOf(r.out,rot)===wantRow(r);if(MIDR.has(r.out)&&r.when==='back')return!!serving&&SPOT[rot-1]===r.out&&!libServes(r.out);if(rowOf(r.out,rot)!==r.when)return false;if(r.sf&&r.when==='back'&&serving&&SPOT[rot-1]===r.out)return false;return true}
@@ -1028,7 +1028,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.38</p>`;
+ <p class="ver">App version 0.38.1</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
