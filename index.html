@@ -191,9 +191,11 @@ tbody td:nth-child(2){width:76px}
 .toss .tosst{font-size:20px;font-weight:800}.toss [data-toss]{font-size:21px;font-weight:800;min-height:56px}.toss [data-toss][aria-pressed=true]{background:#f2b705;color:#0b1f33;border-color:#f2b705}
 .toss .tossr{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}.toss .tossr select{font-size:18px;flex:1}
 #game .subw{font-size:20px;line-height:1.3;padding:8px 12px}#game .subw .btn{min-height:50px;font-size:19px}
-.cardh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cardh .ct{font-size:20px;font-weight:800;color:var(--ink)}.cardh .cs{grid-column:1/-1;font-size:16px;color:var(--mute);overflow-wrap:anywhere}#setupWrap .cardh .cs{font-size:17px;color:var(--ink);opacity:.85}
-.cardh .chev{font-size:20px;color:var(--ink);transition:transform .15s}.card.shut .chev{transform:rotate(-90deg)}
+.cardh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 44px;gap:2px 12px;align-items:center;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cardh .ct{font-size:20px;font-weight:800;color:var(--ink)}.cardh .cs{grid-column:1;font-size:16px;color:var(--mute);overflow-wrap:anywhere}#setupWrap .cardh .cs{font-size:17px;color:var(--ink);opacity:.85}
+.cardh .chev{grid-column:2;grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:light-dark(#e2e8f0,#253647)}.cardh .chev svg{width:24px;height:24px;display:block;transition:transform .15s}.card:not(.shut)>.cardh .chev svg{transform:rotate(180deg)}.cardh:not(:has(.cs)) .chev{grid-row:1}
+/* a closed card is one big button, edge to edge */
+.card.shut:has(>.cardh){padding:0}.card.shut>.cardh{padding:14px;border-radius:11px}.cardh:active{background:light-dark(#e8edf2,#1b2c3d)}.cardh:active .chev{background:var(--acc);color:var(--accInk)}.cardh:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card:not(.shut)>.cardh{margin-bottom:10px}.card.shut>*:not(.cardh){display:none!important}
 .cbad{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:#e11d48;color:#fff;font-size:14px;text-align:center;vertical-align:2px}
 .card.needs{border-color:#e11d48}.cfill{display:inline-block;padding:1px 8px;border-radius:10px;background:#f2b705;color:#0b1f33;font-size:14px;vertical-align:3px}.card.fillme{border:2px solid #f2b705}.cwarn{color:var(--lose);display:block}.lkf{border:0;padding:0;margin:0;min-width:0}.lkf:disabled{opacity:.55}
@@ -303,6 +305,50 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .sline .rs{align-self:flex-start}.undc{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.setr{font-size:13px;color:var(--mute);white-space:nowrap}
 body.dlgopen #moreA{display:none!important}#game .subw.tight .btn{font-size:16px!important;padding:4px 8px!important}#game .subw.tight .subbtns{gap:4px}
 #moreA{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;background:#e11d48;color:#fff;border:0;border-radius:24px;padding:10px 16px;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+/* ---- 0.43: bigger court, centered score, quick fixes ---- */
+/* --rest = everything around the court that must stay on screen: header, score row, point buttons, one alert (two with Large text on a big phone) */
+html{--rest:320px}html.large{--rest:396px}
+#court{display:flex;flex-direction:column;aspect-ratio:204/232}#court svg{flex:1 1 0;min-height:0;height:auto;overflow:visible}
+.netl{margin:-3px 0 0;line-height:14px;flex:none}
+#game .side{gap:8px}#game .subw,#game .subw.now,#game .subw.soon{margin:0!important}
+#game .subw{flex:none}
+/* the "more alerts" strip sits on the bottom edge so it never covers an alert's buttons */
+#moreA{left:0;right:0;bottom:0;border-radius:0;padding:2px 0 calc(2px + env(safe-area-inset-bottom));font-size:15px;line-height:20px;box-shadow:none}
+@media (orientation:landscape){html:not(.upr) #moreA{left:auto;width:max(30vw,220px);border-radius:10px 0 0 0}}
+.rs .rsn{line-height:1.2!important;margin:-2px 0 -3px}
+#game .subw.soon{white-space:nowrap;overflow:hidden;font-size:18px;padding:9px 8px}#game .subw.soon.sm{font-size:16.5px}#game .subw.soon.xs{font-size:15px}#game .subw.soon.wrap{white-space:normal}
+button.mode{border:0;font-family:inherit;line-height:1.4;cursor:pointer}button.mode::after{content:"";display:inline-block;margin-left:8px;vertical-align:3px;border:5px solid transparent;border-top:7px solid currentColor;border-bottom:0}
+#rtop button.mode{min-height:44px}.score[data-qk]{cursor:pointer}
+#rtop .sline{position:relative;grid-template-columns:minmax(0,1fr) 118px 56px;gap:8px;align-items:end}
+.sline .rs{max-width:none;align-self:end}.rs .rsl{white-space:nowrap;letter-spacing:.02em;margin-top:0;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% + 30px)}
+.sline .sc{height:54px;padding:4px 2px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);align-items:flex-start;gap:8px;font-size:33px}
+.sline .sc small{margin-top:0;line-height:13px}.sline .sc i{line-height:33px}.sline .u{height:54px;width:56px}
+.sline .sc:active,button.mode:active{filter:brightness(.92)}
+.undc{display:contents}.setr{position:absolute;right:0;top:0;line-height:16px}.sline .rs{padding-top:0}
+html.large #rtop .sline{grid-template-columns:minmax(0,1fr) 100px 48px;gap:6px}html.large .sline .sc{font-size:28px;gap:5px}html.large .sline .u{min-width:0;width:48px}html.large .setr{font-size:12px}html.large .rs .rsn{font-size:24px}
+@media (max-width:350px){#rtop .sline,html.large #rtop .sline{grid-template-columns:minmax(0,1fr) 92px 46px;gap:5px}.sline .sc{font-size:27px;gap:4px}.sline .u{min-width:0;width:46px}.rs .rsn{font-size:23px}}
+#qkB:focus{outline:0}#qk{background:transparent;place-items:end center;padding:0}
+.qbox{width:min(560px,100%);background:var(--panel);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0005;padding:12px 14px 16px;display:grid;gap:9px;max-height:100%;overflow:auto}
+.qt{font-size:19px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.qt small{font-size:15px;color:var(--mute);font-weight:700}
+.q2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qs{display:grid;grid-template-columns:minmax(44px,52px) 1fr minmax(44px,52px);align-items:center;text-align:center;border:1.5px solid var(--line);border-radius:14px;padding:6px}
+.qs em{grid-column:1/-1;font-style:normal;font-size:14px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.qs b{font-size:38px;line-height:1;font-weight:800}
+.qs button{height:52px;border:0;border-radius:12px;background:light-dark(#e2e8f0,#253647);font-size:30px;font-weight:800;padding:0}.qs button:active,.qr button:active{background:var(--acc);color:var(--accInk)}
+.ql{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:700;background:var(--bg);border-radius:10px;padding:8px 12px}.ql u{color:light-dark(#1d4ed8,#93c5fd)}
+.qn{font-size:15px;font-weight:700;color:light-dark(#7a4a00,#fde68a)}
+.qr{display:grid;grid-template-columns:60px repeat(6,minmax(0,1fr));gap:6px;align-items:center;font-weight:800;font-size:15px}.qr button{height:46px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:21px;font-weight:800;padding:0}
+.qr .cur{border:2.5px solid light-dark(#1d4ed8,#93c5fd)}.qr [aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.qg{display:grid;grid-template-columns:104px 1fr;gap:10px}.qg button{min-height:50px;border-radius:12px;font-size:19px;font-weight:800;border:1.5px solid var(--line);background:none;padding:4px 8px}.qg .y{background:var(--acc);color:var(--accInk);border:0}.qg .y:disabled{opacity:.5}
+@media (orientation:portrait),(max-width:700px){
+ #game.on{gap:6px;padding:6px 6px 10px}#rtop,#gR,#gL{padding:0 4px}#gR{margin-top:2px}
+ #game #rtop .sline{display:grid}
+ #court{aspect-ratio:auto;width:100%;max-width:none;height:min(calc((100vw - 12px)*222/204 + 11px),max(calc(47dvh + 14px),calc(100dvh - var(--rest))))}
+}
+html.upr #game.on{gap:6px;padding:6px 6px 10px}
+html.upr #rtop,html.upr #gR,html.upr #gL{padding:0 4px}
+html.upr #gR{margin-top:2px}
+html.upr #game #rtop .sline{display:grid}
+html.upr #court{aspect-ratio:auto;width:100%;max-width:none;height:min(calc((100vh - 12px)*222/204 + 11px),max(calc(47vw + 14px),calc(100vw - var(--rest))))}
 </style>
 </head>
 <body>
@@ -334,6 +380,7 @@ body.dlgopen #moreA{display:none!important}#game .subw.tight .btn{font-size:16px
  <div class="dhead"><b id="rlT">Last rally</b><button class="x" id="rlX" aria-label="Close">×</button></div>
  <div id="rlBody"></div>
 </div></div>
+<div id="qk" class="dlg" hidden><div class="qbox" role="dialog" aria-modal="true" aria-labelledby="qkT" id="qkB" tabindex="-1"></div></div>
 <div id="fxDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="fxT">
  <div class="dhead"><b id="fxT">Fix score or rotation</b><button class="x" id="fxX" aria-label="Close">×</button></div>
  <div id="fxBody"></div>
@@ -415,8 +462,8 @@ function inReminders(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.va
   const after=rs.filter(r=>!isSO(r)&&r.sf&&r.when==='back'&&rowOf(role,g.rot)==='back'&&!dueAt(r,g.rot,g.serve)&&!r.skip);
   if(now.length)return bar('now opt',`${SWI}<b>${esc(sh(st))}</b>`,now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${esc(sh(r.inp))}</button>`).join('')+`<button class="btn skip" data-skip="${role}">Keep</button>`);
   if(after.length)return`<div class="subw soon">After <b>${esc(pnn(st))}</b> serves: <b>${after.map(r=>esc(pnn(r.inp))).join(' or ')}</b> comes in</div>`;
-  if(soon.length)return`<div class="subw soon">Next rotation: <b>${soon.map(r=>esc(sh(r.inp))).join(' or ')}</b> for <b>${esc(sh(st))}</b>${soon.every(r=>r.when==='always')?' (rest of set)':''}</div>`;
-  if(rs.some(r=>!isSO(r)&&r.sf&&r.when==='back'&&rowOf(role,nx)==='back'&&rowOf(role,g.rot)!=='back'))return`<div class="subw soon">Next rotation <b>${esc(pnn(st))}</b> serves, then ${rs.map(r=>esc(pnn(r.inp))).join(' or ')} comes in</div>`;return''}).join('')}
+  if(soon.length)return`<div class="subw soon">Next: <b>${soon.map(r=>esc(sh(r.inp))).join(' or ')}</b> for <b>${esc(sh(st))}</b>${soon.every(r=>r.when==='always')?' (rest of set)':''}</div>`;
+  if(rs.some(r=>!isSO(r)&&r.sf&&r.when==='back'&&rowOf(role,nx)==='back'&&rowOf(role,g.rot)!=='back'))return`<div class="subw soon">Next: <b>${esc(pnn(st))}</b> serves, then ${rs.map(r=>esc(pnn(r.inp))).join(' or ')} comes in</div>`;return''}).join('')}
 /* a DS (roster tick) is back row only however she got on court; her front-row replacement is never another DS */
 function dsBars(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(oc)),dr=dsRule(),m=M(),keep=S.ui?.dsKeep||[];let h='';
  SPOT.forEach(k=>{const pid=oc[k],p=P(pid);if(!p?.ds||keep.includes(m.id+'|'+m.set+'|'+pid))return;
@@ -426,7 +473,7 @@ function dsBars(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(
   const c=[],add=id=>{if(id&&id!==pid&&P(id)&&!P(id).out&&!P(id).ds&&!on.has(id)&&!c.includes(id))c.push(id)};
   add(ar?.ret);add(S.roles[k]);if(k==='OH2'&&dr)add(dr.inp);S.subs.filter(r=>r.out===k&&r.when==='front'&&!r.adhoc).forEach(r=>add(r.inp));const nm=c.slice(0,3);
   if(fNow)h+=bar('now',`${SWI}DS <b>${esc(sh(pid))}</b>`,(nm.length?nm.map(id=>`<button class="btn" data-dsin="${k}|${esc(id)}">${esc(sh(id))}</button>`).join(''):'<span class="hint">Tap her, then Sub out</span>'.replace('her','the player'))+`<button class="btn skip" data-dskeep="${esc(pid)}">Keep</button>`);
-  else h+=`<div class="subw soon">Next rotation: ${nm.length?`<b>${nm.map(id=>esc(pnn(id))).join(' or ')}</b> in for DS <b>${esc(pnn(pid))}</b>`:`DS <b>${esc(pnn(pid))}</b> goes front row`}</div>`});return h}
+  else h+=`<div class="subw soon">Next: ${nm.length?`<b>${nm.map(id=>esc(pnn(id))).join(' or ')}</b> in for DS <b>${esc(pnn(pid))}</b>`:`DS <b>${esc(pnn(pid))}</b> goes front row`}</div>`});return h}
 const SWI='<svg class="swi" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 6.5h16M15 2.5l4 4-4 4M23 15.5H7M11 11.5l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const sh=id=>{const p=P(id);return p?(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+sname(p):'—'};
 /* one alert bar: who is affected on the left, every possible choice as a button on the right */
@@ -487,6 +534,7 @@ function lines(o){const p=P(o.pid);const n=sname(p),num=p?p.num:'';
 function q2c(a,m,b){const q=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2];return q}
 function svgCourt(kind,rot,big){
  const R=resolve(kind,rot),H=R.H,r=15,fs=big?[7.4,8.8]:[7,8];const CK=big?1.2:1;let ARR=R.t.arr;
+ if(big&&R.srv){const o=R.srv,x=o.x,y=o.y;o.y-=6;ARR=ARR.map(([k,a,m,b])=>Math.hypot(x-a[0],y-a[1])<4?[k,[a[0],a[1]-6],m,b]:[k,a,m,b])}
  if(big){/* bigger circles: push apart players that would overlap (stacks), arrows follow */
   const K=CK,need=2*r*K*1.12,ks=Object.keys(R.out),orig={},moved=new Set();ks.forEach(k=>orig[k]=[R.out[k].x,R.out[k].y]);
   const near=(a,b)=>Math.hypot(orig[a][0]-orig[b][0],orig[a][1]-orig[b][1])<need,seen=new Set();
@@ -496,7 +544,7 @@ function svgCourt(kind,rot,big){
    const md=()=>{let m=1e9;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=R.out[g[i]],b=R.out[g[j]];m=Math.min(m,Math.hypot(a.x-b.x,a.y-b.y))}return m};
    for(let f=1;f<4&&md()<need;f+=.05)g.forEach(k=>{const[x,y]=orig[k];R.out[k].x=Math.max(12+r*K,Math.min(208-r*K,cx+(x-cx)*f));R.out[k].y=Math.max(16+r*K*.8,Math.min(16+H-4,cy+(y-cy)*f))})}
   if(moved.size)ARR=ARR.map(([k,a,m,b])=>{const o=[...moved].find(q=>Math.hypot(orig[q][0]-a[0],orig[q][1]-a[1])<4);return o?[k,[R.out[o].x,R.out[o].y],m,b]:[k,a,m,b]})}
- let s=`<svg viewBox="0 2 220 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${kind==='serve'?'Serving':'Serve receive'} ${rot}">`;
+ let s=`<svg viewBox="${big?'8 9 204 222':'0 2 220 236'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${kind==='serve'?'Serving':'Serve receive'} ${rot}">`;
  s+=`<rect x="12" y="16" width="196" height="${H}" fill="#fff" stroke="#0f172a" stroke-width="2"/>`;
  s+=`<line x1="12" x2="208" y1="${16+H/3}" y2="${16+H/3}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>`;
  s+=`<line x1="6" x2="214" y1="16" y2="16" stroke="#0f172a" stroke-width="4"/><text x="110" y="11" text-anchor="middle" font-size="7.5" font-weight="800" fill="#475569">NET</text>`;
@@ -544,6 +592,7 @@ const oppSug=m=>((m.opp||'').trim().split(/\s+/)[0]||'').slice(0,4);
 const themLab=m=>((m.oppShort||'').trim()||oppSug(m)||'Them');
 function altBadge(){document.body.classList.toggle('dlgopen',[...document.querySelectorAll('.dlg')].some(d=>!d.hidden)||!!document.querySelector('.bpan'));
  const gb=$('game');if(gb){const ws=[...gb.querySelectorAll('.subw')];const sn=ws.find(x=>!x.classList.contains('now'));if(sn)ws.filter(x=>x.classList.contains('now')&&(sn.compareDocumentPosition(x)&4)).forEach(n=>sn.parentElement.insertBefore(n,sn));
+  ws.filter(x=>x.classList.contains('soon')).forEach(x=>{for(const f of ['','sm','sm xs','sm xs wrap']){x.className='subw soon '+f;if(x.scrollWidth<=x.clientWidth+1)break}});
   ws.forEach(x=>{const t=x.querySelector('.subt'),b2=x.querySelector('b');if(t&&b2&&!t.dataset.f&&t.scrollWidth>t.clientWidth+1){t.dataset.f=1;x.classList.add('tight');b2.textContent=b2.textContent.split(' ')[0]}})}
  let b=$('moreA');const gm=$('game'),bars=gm&&gm.offsetParent!==null?[...gm.querySelectorAll('.subw')]:[],hid=bars.filter(x=>x.getBoundingClientRect().top>innerHeight-40);
  if(!hid.length){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='moreA';b.addEventListener('click',()=>{const h=[...document.querySelectorAll('#game .subw')].find(x=>x.getBoundingClientRect().top>innerHeight-40);if(h)h.scrollIntoView({behavior:'smooth',block:'center'})});document.body.appendChild(b)}
@@ -554,28 +603,28 @@ function renderGame(){setTimeout(altBadge,0);
  $('court').innerHTML='<div class="netl">NET</div>'+svgCourt(kind,vr,true).replace(/<text[^>]*>NET<\/text>/,'');$('court').classList.toggle('peeking',!!peek);
  const so=vs&&R.srv?.lserve?R.srv:null;
  const lsv=vs&&R.out.L.lout?`<div class="srv">Libero out: <b>${esc(pname(R.out.L.pid))}</b> serves this rotation</div>`:so?`<div class="srv">Libero <b>${esc(pname(so.pid))}</b> serves for ${esc(pname(so.forPid))}</div>`:'';
- const nx=g.rot%6+1,dr=dsRule(),oc=occ(),dsIn=peek||!dr||dr.on||!P(dr.inp)||P(dr.inp).out||oc.OH2===dr.inp?'':rowOf('OH2',g.rot)==='front'?bar('now',`${SWI}DS <b>${esc(sh(oc.OH2))}</b>`,`<button class="btn" data-doin="ds5">${esc(sh(dr.inp))}</button>`):rowOf('OH2',nx)==='front'?`<div class="subw soon">Next rotation: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></div>`:'';
+ const nx=g.rot%6+1,dr=dsRule(),oc=occ(),dsIn=peek||!dr||dr.on||!P(dr.inp)||P(dr.inp).out||oc.OH2===dr.inp?'':rowOf('OH2',g.rot)==='front'?bar('now',`${SWI}DS <b>${esc(sh(oc.OH2))}</b>`,`<button class="btn" data-doin="ds5">${esc(sh(dr.inp))}</button>`):rowOf('OH2',nx)==='front'?`<div class="subw soon">Next: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></div>`:'';
  const sw=dsIn+(peek?'':S.subs.filter(r=>r.on&&r.when!=='always'&&P(r.inp)&&!(r.out==='OH2'&&r.when==='back'&&dsRule()?.inp)).map(r=>{const st=r.ret||S.roles[r.out];
-  if(r.id==='ds5'&&r.sf){if(dsOnAt(g.rot,g.serve))return rowOf('OH2',g.rot)!=='front'?`<div class="subw soon">After <b>${esc(pnn(r.inp))}</b> serves: <b>${esc(pnn(st))}</b> comes in</div>`:rowOf('OH2',nx)!=='front'?`<div class="subw soon">Next rotation <b>${esc(pnn(r.inp))}</b> serves, then <b>${esc(pnn(st))}</b> comes in</div>`:'';
+  if(r.id==='ds5'&&r.sf){if(dsOnAt(g.rot,g.serve))return rowOf('OH2',g.rot)!=='front'?`<div class="subw soon">After <b>${esc(pnn(r.inp))}</b> serves: <b>${esc(pnn(st))}</b> comes in</div>`:rowOf('OH2',nx)!=='front'?`<div class="subw soon">Next: <b>${esc(pnn(r.inp))}</b> serves, then <b>${esc(pnn(st))}</b> comes in</div>`:'';
    return bar('now',`${SWI}<b>${esc(sh(r.inp))}</b>`,`<button class="btn" data-done="${r.id}">${esc(sh(st))}</button>`)}
   if(P(st)?.ds&&r.when==='back'&&P(r.inp)?.ds)return'';
   if(r.hold)return'';const srvNow=g.serve&&SPOT[g.rot-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out));
   if(MIDR.has(r.out)&&r.when==='front'&&rowOf(r.out,g.rot)==='back'&&!srvNow)return'';
   if(rowOf(r.out,g.rot)!==r.when)return srvNow?bar('now','Who serves?',`<button class="btn" data-done="${r.id}">${esc(sh(st))}</button><button class="btn skip" data-hold="${r.id}">${esc(sh(r.inp))}</button>`)
    :bar('now',`${SWI}<b>${esc(sh(r.inp))}</b>`,`<button class="btn" data-done="${r.id}">${esc(sh(st))}</button><button class="btn skip" data-hold="${r.id}">Keep</button>`);
-  if(rowOf(r.out,nx)!==r.when)return SPOT[nx-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out))?`<div class="subw soon">Next rotation: <b>${esc(sh(st))}</b> or <b>${esc(sh(r.inp))}</b> serves (you pick)</div>`:`<div class="subw soon">Next rotation: <b>${esc(sh(st))}</b> back for <b>${esc(sh(r.inp))}</b></div>`;return''}).join(''));
+  if(rowOf(r.out,nx)!==r.when)return SPOT[nx-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out))?`<div class="subw soon">Next: <b>${esc(sh(st))}</b> or <b>${esc(sh(r.inp))}</b> serves (you pick)</div>`:`<div class="subw soon">Next: <b>${esc(sh(st))}</b> back for <b>${esc(sh(r.inp))}</b></div>`;return''}).join(''));
  const warn=done||m.over?'':sw+(peek?'':dsBars()+inReminders())+'';
  const who=lsv+(vs&&R.srv?`<div class="srv">Server: <b>${esc(pname(R.srv.pid))}</b></div>`:`<div class="srv">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
- const nxS=nextSrv(vr),nxT=nxS?`${esc(pnn(nxS.pid))}${nxS.lib?' (libero)':''}${nxS.plan?' (if subbed)':''}`:'—';
+ const nxS=nextSrv(vr),nxT=nxS?`${esc(pnn(nxS.pid))}${nxS.lib?' (libero)':''}${nxS.plan?' (if sub)':''}`:'—';
  const setInfo=`Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}`;const bigSrv=(vs&&R.srv?`<div class="rsl">Serving${R.out.L.lout?' · libero out':so?' · libero, for '+esc(pname(so.forPid)):R.srv.role==='L'||R.srv.role==='L2'?' · libero':''}</div><div class="rsn">${esc(pnn(R.srv.pid))}</div><div class="rsx">Next: <b>${nxT}</b></div>`:`<div class="rsl">Up next${nxS?.lib?' · libero':nxS?.plan?' · if subbed':''}</div><div class="rsn">${nxS?esc(pnn(nxS.pid)):'—'}</div><div class="rsx">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
  const np=m.pts.filter(x=>x.s===m.set).length;const whoS=vs&&R.srv?`Server: <b>${esc(pname(R.srv.pid))}</b>${vs&&R.out.L.lout?' (libero out)':so?` (libero, for ${esc(pname(so.forPid))})`:''}`:`Setter: <b>${esc(pname(R.out.S.pid))}</b>`;
  $('gL').innerHTML=`<div class="rot">${peek?'Preview':'Live'}</div>
-  <div>${PKA(`<span class="mode ${vs?'':'r'}" style="font-size:19px">${RL(vr,vs)}</span>`)}</div>
+  <div>${PKA(`<button class="mode ${vs?'':'r'}" data-qk="rot" style="font-size:19px">${RL(vr,vs)}</button>`)}</div>
   <div class="tools">
    <div class="row2"><button class="btn sm" id="bLast" ${m.pts.length?'':'disabled'}>Review last rally${np?`<small style="display:block;font-weight:500;font-size:12px">${np} ${np===1?'rally':'rallies'} this set</small>`:''}</button>
    <button class="btn sm" id="bFix">Fix score or rotation</button></div>
   </div>
-  <div class="hint">Tap a player to log how the point was won or lost. Tap ◀ ▶ by the rotation name, or swipe the court, to preview other rotations.</div>
+  <div class="hint">Tap a player to log how the point was won or lost. Tap the score or the rotation name to correct it. Tap ◀ ▶ by the rotation name, or swipe the court, to preview other rotations.</div>
   <div class="turn">Turn your phone sideways for a bigger court</div>`;
  const active=S.subs.filter(r=>P(r.inp)&&!P(r.inp).out&&r.inp!==S.roles[r.out]&&(!r.adhoc||r.on)&&!(r.out==='L'||r.out==='L2'?false:Object.values(occ()).includes(r.inp)&&!r.on));
  const next=m.set+1;
@@ -587,9 +636,9 @@ function renderGame(){setTimeout(altBadge,0);
    <div class="row2"><button class="btn" data-v="setup">Change lineup first</button><button class="btn" id="bSheet">Lineup sheet</button></div><button class="btn big" id="bNextSet">Start set ${next+1}</button></div>`:'';
  const pk=peek?`<div class="peek"><b>Preview: ${RL(vr,vs)} · live is ${RL(g.rot,g.serve)}</b><button class="btn" id="bLive">Back to live game</button></div>`:'';
  const setl=`${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}`;
- $('rtop').innerHTML=`${PKA(`<span class="mode ${vs?'':'r'}">${peek?'Preview: ':''}${RL(vr,vs)}</span>`)}<div class="sline"><div class="rs">${bigSrv}</div><div class="sc"><span>${g.us}<small>${esc(usLab())}</small></span><i>–</i><span>${g.them}<small>${esc(themLab(m))}</small></span></div><div class="undc"><div class="setr">${setInfo}</div><button class="btn u" id="bUndoT" aria-label="Undo last point" ${g.hist.length?'':'disabled'}>↶</button></div></div>`;
+ $('rtop').innerHTML=`${PKA(`<button class="mode ${vs?'':'r'}" data-qk="rot" aria-label="${peek?'Preview: ':''}${RL(vr,vs)}. Fix the rotation">${peek?'Preview: ':''}${RL(vr,vs)}</button>`)}<div class="sline"><div class="rs">${bigSrv}</div><button class="sc" data-qk="score" aria-label="${esc(usLab())} ${g.us}, ${esc(themLab(m))} ${g.them}. Fix the score"><span>${g.us}<small>${esc(usLab())}</small></span><i>–</i><span>${g.them}<small>${esc(themLab(m))}</small></span></button><div class="undc"><div class="setr">${setInfo}</div><button class="btn u" id="bUndoT" aria-label="Undo last point" ${g.hist.length?'':'disabled'}>↶</button></div></div>`;
  $('gR').innerHTML=`<div class="setline">${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}</div>
-  <div class="score"><div>${g.us}<small>${esc(usLab())}</small></div><div>${g.them}<small>${esc(themLab(m))}</small></div></div><div class="who">${who}</div>
+  <div class="score" data-qk="score" role="button" tabindex="0" aria-label="Fix the score"><div>${g.us}<small>${esc(usLab())}</small></div><div>${g.them}<small>${esc(themLab(m))}</small></div></div><div class="who">${who}</div>
   ${pk}${banner}${tossBar(np,done)}
   <div class="row2"><button class="btn win" id="bWin" ${done?'disabled':''}>Our point</button><button class="btn lose" id="bLose" ${done?'disabled':''}>Their point</button></div>
   <div class="row2 ur"><button class="btn undo" id="bUndo" ${g.hist.length?'':'disabled'}>↶ Undo</button><button class="btn" data-v="match">Match</button></div>
@@ -625,6 +674,34 @@ function tossBar(np,done){const g=S.game,m=M();if(np||done||m.over||peek||g.us||
  return`<div class="toss"><div class="tosst">Coin toss · set ${m.set+1}</div><div class="row2"><button class="btn" data-toss="1" aria-pressed="${g.serve}">We serve</button><button class="btn" data-toss="0" aria-pressed="${!g.serve}">We receive</button></div>
  <label class="tossr">Starting in <select id="tossRot">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===g.rot?'selected':''}>Rotation ${n}</option>`).join('')}</select></label>
  <div class="hint">From your lineup sheet. This bar goes away after the first rally.</div></div>`}
+/* ---------- quick fixes: tap the score or the rotation name (0.43) ---------- */
+/* one pending change for both views, so going from score to rotation keeps what was entered */
+let qk=null;
+const setWin=(m,u,t)=>{const x=target(m,m.set);return x&&(u>=x||t>=x)&&Math.abs(u-t)>=2?(u>t?'us':'them'):null};
+function openQk(view){const g=S.game;if(curSet().win||M().over)return toast('This set is over. ↶ Undo reopens it.');
+ const[r,s]=view==='rot'&&peek?peekView():liveView();qk={view,us:g.us,them:g.them,rot:r,serve:s};drawQk();$('qk').hidden=false;$('qkB').focus({preventScroll:true});altBadge()}
+function closeQk(){if(!qk)return;qk=null;$('qk').hidden=true;if(peek)peek=0;renderGame()}
+function drawQk(){const g=S.game,m=M(),q=qk,sc=q.us!==g.us||q.them!==g.them,rc=q.rot!==g.rot||q.serve!==g.serve,w=sc&&setWin(m,q.us,q.them);
+ const go=sc&&rc?`Change to ${q.us}–${q.them}, ${RL(q.rot,q.serve)}`:sc?`Change ${g.us}–${g.them} to ${q.us}–${q.them}`:rc?`Change to ${RL(q.rot,q.serve)}`:'No change yet';
+ const st=(k,l,v)=>`<div class="qs"><em>${esc(l)}</em><button data-qd="${k}|-1" aria-label="${esc(l)} minus one">−</button><b aria-live="polite">${v}</b><button data-qd="${k}|1" aria-label="${esc(l)} plus one">+</button></div>`;
+ const row=(l,sv)=>`<div class="qr"><span>${l}</span>${[1,2,3,4,5,6].map(n=>`<button data-qr="${n}|${sv}" class="${n===g.rot&&!!sv===!!g.serve?'cur':''}" aria-label="${RL(n,sv)}" aria-pressed="${n===q.rot&&!!sv===!!q.serve}">${n}</button>`).join('')}</div>`;
+ const note=w?`<div class="qn">This ends the set. ${w==='us'?'We win it':'They win it'} ${Math.max(q.us,q.them)}–${Math.min(q.us,q.them)}.</div>`:'';
+ $('qkB').innerHTML=(q.view==='score'?`<div class="qt" id="qkT">Fix the score</div><div class="q2">${st('us',usLab(),q.us)}${st('them',themLab(m),q.them)}</div>
+  <button class="ql" data-qv="rot"><span>Court ${rc?'changes to':'stays on'} ${RL(q.rot,q.serve)}</span><u>Change</u></button>`
+  :`<div class="qt" id="qkT">Fix the rotation <small>Score ${sc?'changes to':'stays'} ${q.us}–${q.them}</small></div>${row('Serving',1)}${row('Receive',0)}`)
+  +note+`<div class="qg"><button data-qx="1">Cancel</button><button class="y" data-qgo="1" ${sc||rc?'':'disabled'}>${go}</button></div>`;
+ /* the court behind the sheet previews the picked rotation */
+ const i=(r,s)=>(r-1)*2+(s?0:1),p=(i(q.rot,q.serve)-i(g.rot,g.serve)+12)%12;if(p!==peek){peek=p;renderGame()}}
+$('qk').addEventListener('click',e=>{if(!qk)return;if(e.target.id==='qk')return closeQk();const b=e.target.closest('button');if(!b)return;const d=b.dataset,g=S.game,m=M();
+ if(d.qx)return closeQk();
+ if(d.qd){const[k,n]=d.qd.split('|');qk[k]=Math.max(0,Math.min(99,qk[k]+ +n));drawQk();$('qkB').querySelector(`[data-qd="${d.qd}"]`).focus({preventScroll:true});return}
+ if(d.qv){qk.view=d.qv;return drawQk()}
+ if(d.qr){const[n,s]=d.qr.split('|');qk.rot=+n;qk.serve=s==='1';return drawQk()}
+ if(!d.qgo)return;const v={us:qk.us,them:qk.them,rot:qk.rot,serve:qk.serve},from={us:g.us,them:g.them,rot:g.rot,serve:g.serve};
+ push();(m.fixes=m.fixes||[]).push({t:Date.now(),s:m.set,from,to:v});Object.assign(g,v);checkSet();
+ qk=null;$('qk').hidden=true;peek=0;save();renderGame();
+ /* no message here: it would cover the score and the rotation name; a short pulse shows what changed */
+ if(from.us!==v.us||from.them!==v.them)document.querySelectorAll('.sline .sc span,#gR .score>div').forEach(x=>x.classList.add('bump'));if(from.rot!==v.rot||from.serve!==v.serve)document.querySelectorAll('button.mode').forEach(x=>x.classList.add('bump'))});
 function openFix(){const g=S.game,o=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>a+i).map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('');
  $('fxBody').innerHTML=`<p class="hint">For referee corrections. Points by rotation and player stats keep only the rallies you logged; this just sets the scoreboard and court.</p>
  <div class="fxg"><label>Us<select id="fxU">${o(0,60,g.us)}</select></label><label>Them<select id="fxT2">${o(0,60,g.them)}</select></label>
@@ -735,11 +812,13 @@ $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e
  if(b.dataset.win){(m.wins=m.wins||[]).push({...rec,k:b.dataset.win});score(true,{p:errFor.pid,k:b.dataset.win});toast(`${winName(b.dataset.win)}: ${pname(errFor.pid)} · our point`)}
  else{m.errs.push({...rec,k:b.dataset.err});score(false,{p:errFor.pid,k:b.dataset.err});toast(`${errName(b.dataset.err)} error: ${pname(errFor.pid)} · their point`)}
  closeErr();save();renderGame()});
+$('gR').addEventListener('click',e=>{if(e.target.closest('.score[data-qk]'))openQk('score')});
 $('court').addEventListener('click',e=>{if(peek){peek=0;renderGame();return toast('Back to the live game')}const t=e.target.closest('[data-k]');if(t)openErr(t.dataset.k)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#errDlg'))return;
  if(b.id==='tossChg'){delete curSet().toss;save();renderGame();return}
  if(b.dataset.toss){const g=S.game;g.serve=b.dataset.toss==='1';curSet().toss=1;syncDs(g.rot);save();renderGame();toast(`${g.serve?'Serving':'Receiving'} first in Rotation ${g.rot}`);return}const g=S.game;
  if(b.dataset.v)return show(b.dataset.v);
+ if(b.dataset.qk)return openQk(b.dataset.qk);
  if(b.dataset.actl){S.actL=b.dataset.actl;save();renderGame();return}
  if(b.dataset.sub){const r=S.subs.find(x=>x.id===b.dataset.sub);if(!r)return;
   if(r.on){const back=r.ret||S.roles[r.out];return guarded(r.out,back,()=>endRule(r),`${pnn(back)} back in for ${pnn(r.inp)}`)}
@@ -764,8 +843,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  save();renderGame()});
 let tx=null;$('court').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
 $('court').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50){e.preventDefault();peek+=dx<0?1:-1;if(Math.abs(peek)>=12)peek=0;renderGame()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('errDlg').hidden)return closeErr();if(e.key==='Escape'){$('rlDlg').hidden=true;$('fxDlg').hidden=true}
- if(!$('game').classList.contains('on')||e.target.matches('input,select')||!$('errDlg').hidden)return;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('errDlg').hidden)return closeErr();if(e.key==='Escape'){closeQk();$('rlDlg').hidden=true;$('fxDlg').hidden=true}
+ if(!$('game').classList.contains('on')||e.target.matches('input,select')||!$('errDlg').hidden||qk)return;
  if(e.key==='ArrowRight')peek++;else if(e.key==='ArrowLeft')peek--;else return;if(Math.abs(peek)>=12)peek=0;renderGame()});
 
 /* ---------- match tab ---------- */
@@ -843,7 +922,7 @@ $('matchWrap').addEventListener('change',e=>{if(e.target.dataset.wk){const[id,s,
  if(e.target.id==='dayDt'){S.day=S.day||{rows:[]};S.day.date=e.target.value;save();return}
  const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df){const r=S.day.rows.find(x=>x.id===dr.dataset.dr),k=e.target.dataset.df;if(/^plan\d$/.test(k)){r.plans=r.plans||['','',''];r.plans[+k[4]]=e.target.value}else r[k]=e.target.value;if(k==='kind'&&r.kind==='work'){delete r.opp;delete r.plans}save();if(k==='kind')renderMatch();return}
  const m=M(),t=e.target,f={mOppS:'oppShort',mOpp:'opp',mWhen:'when',mEvent:'event',mType:'type',mFmt:'fmt'}[t.id];if(!f)return;m[f]=t.value;{const lr=linkedRow();if(lr){if(f==='opp')lr.opp=t.value;if(f==='fmt')lr.fmt=t.value;if(f==='when'&&t.value.includes('T'))lr.time=t.value.split('T')[1].slice(0,5)}}
- if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event')renderMatch()});
+ if(f==='fmt'&&!curSet().win){checkSet()}save();if(f!=='opp'&&f!=='event'&&f!=='oppShort')renderMatch()});
 $('matchWrap').addEventListener('input',e=>{if(e.target.id==='dayEv'){S.day=S.day||{rows:[]};S.day.event=e.target.value;save();return}if(e.target.id==='dayLoc'){S.day=S.day||{rows:[]};S.day.loc=e.target.value;save();return}if(e.target.id==='mOpp'){const lr=linkedRow();if(lr)lr.opp=e.target.value}const dr=e.target.closest('[data-dr]');if(dr&&e.target.dataset.df==='opp'){S.day.rows.find(x=>x.id===dr.dataset.dr).opp=e.target.value;save();return}const f={mOpp:'opp',mEvent:'event'}[e.target.id];if(f){M()[f]=e.target.value;save()}});
 $('matchWrap').addEventListener('change',()=>setTimeout(refreshMatchHeads,0));$('matchWrap').addEventListener('input',()=>setTimeout(refreshMatchHeads,0));
 $('stDlg').addEventListener('click',e=>{if(e.target.id==='stDlg'||e.target.closest('#stX'))$('stDlg').hidden=true});
@@ -1012,6 +1091,7 @@ function opts(sel,blank,skip){return (blank?`<option value="">—</option>`:'')+
 /* ---------- Lineup tab: collapsible cards with one-line summaries ---------- */
 function setLive(){const m=M();return m.pts.some(x=>x.s===m.set)&&!curSet().win&&!m.over}
 function lineupLocked(){const m=M();return setLive()&&S.ui?.unlock!==m.id+'|'+m.set}
+const CHV='<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CARDKEY={"Lineup plans":'plans',"Team and who's here":'team','Starting lineup':'lineup','Planned subs':'subs','Start of the set':'start','Settings':'settings','Backup and restore':'backup'};
 function cardSum(k){const sn=id=>sname(P(id));
  if(k==='team'){const h=S.roster.filter(p=>!p.out),g=S.roster.filter(p=>p.out);return `${h.length} of ${S.roster.length} here`+(g.length?` · Out: ${g.map(p=>p.name).join(', ')}`:'')}
@@ -1024,7 +1104,7 @@ function cardSum(k){const sn=id=>sname(P(id));
 function foldCards(){const open=S.ui?.open||{};
  $('setupWrap').querySelectorAll(':scope>.card').forEach(c=>{const h=c.querySelector(':scope>h2');if(!h)return;const k=CARDKEY[h.textContent.trim()];if(!k)return;
   const n=c.querySelectorAll('.warn').length,b=document.createElement('button');b.className='cardh';b.dataset.ck=k;b.setAttribute('aria-expanded',String(!!open[k]));
-  b.innerHTML=`<span class="ct">${esc(h.textContent)}${n?` <span class="cbad">${n}</span>`:''}</span><span class="chev" aria-hidden="true">▾</span><span class="cs">${n?`<b class="cwarn">${esc(c.querySelector('.warn').textContent)}</b> `:''}${esc(cardSum(k))}</span>`;
+  b.innerHTML=`<span class="ct">${esc(h.textContent)}${n?` <span class="cbad">${n}</span>`:''}</span><span class="chev" aria-hidden="true">${CHV}</span><span class="cs">${n?`<b class="cwarn">${esc(c.querySelector('.warn').textContent)}</b> `:''}${esc(cardSum(k))}</span>`;
   h.replaceWith(b);if(n)c.classList.add('needs');if(!open[k])c.classList.add('shut')})}
 /* ---------- Match tab: collapsible cards ---------- */
 const MKEY=t=>{const s=t.replace(/\s*\(.*$/,'').trim();return['Points by player','Errors by player','Points by rotation','Substitutions','Rule warnings','Error timeline','Lineups','Current match','Past matches',"Today's schedule"].includes(s)?'m_'+s:null};
@@ -1057,7 +1137,7 @@ const SETUPK=new Set(['m_Current match',"m_Today's schedule"]);
 function foldMatch(live){const open=S.ui?.mopen||{};
  $('matchWrap').querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>h2');if(!h)return;const k=MKEY(h.textContent);if(!k)return;
   const need=matchNeeds(k),lk=M().id+'|'+M().set,isOpen=live&&SETUPK.has(k)?!!(S.ui?.mlive?.lk===lk&&S.ui.mlive[k]):k in open?open[k]:(!!MDEF[k]||need),b=document.createElement('button');b.className='cardh';b.dataset.mk=k;b.setAttribute('aria-expanded',String(isOpen));const sm=matchSum(k);
-  b.innerHTML=`<span class="ct">${esc(h.textContent)}${need?' <span class="cfill">Fill this in</span>':''}</span><span class="chev" aria-hidden="true">▾</span>${sm?`<span class="cs">${esc(sm)}</span>`:''}`;
+  b.innerHTML=`<span class="ct">${esc(h.textContent)}${need?' <span class="cfill">Fill this in</span>':''}</span><span class="chev" aria-hidden="true">${CHV}</span>${sm?`<span class="cs">${esc(sm)}</span>`:''}`;
   h.replaceWith(b);if(need)c.classList.add('fillme');if(!isOpen)c.classList.add('shut')})}
 function refreshMatchHeads(){$('matchWrap').querySelectorAll('.cardh[data-mk]').forEach(b=>{const k=b.dataset.mk,need=matchNeeds(k),sm=matchSum(k),c=b.closest('.card'),ct=b.querySelector('.ct');
  const f=ct.querySelector('.cfill');if(need&&!f)ct.insertAdjacentHTML('beforeend',' <span class="cfill">Fill this in</span>');if(!need&&f)f.remove();c.classList.toggle('fillme',need);
@@ -1110,7 +1190,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.42</p>`;
+ <p class="ver">App version 0.43</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
@@ -1126,7 +1206,7 @@ $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn
  else if(t.id==='cfWake'){S.cfg=S.cfg||{};S.cfg.wake=t.checked;applyWake()}
  else if(t.id==='cfMax'){S.cfg=S.cfg||{};S.cfg.subMax=+t.value}
  else if(t.id==='cfTheme'){S.cfg=S.cfg||{};S.cfg.theme=t.value;applyLook()}
- else if(t.id==='cfTeam'){S.cfg=S.cfg||{};S.cfg.team=t.value.trim()}
+ else if(t.id==='cfTeam'){S.cfg=S.cfg||{};S.cfg.team=t.value.trim();save();return}
   else if(t.id==='cfLarge'){S.cfg=S.cfg||{};S.cfg.large=t.checked;applyLook()}
  else if(t.dataset.f==='ds'){const p=P(t.closest('tr').dataset.id);p.ds=t.checked;delete p.dsAuto}
  else if(t.dataset.f==='lib'){const p=P(t.closest('tr').dataset.id);if(t.checked)p.lib=true;else delete p.lib}
