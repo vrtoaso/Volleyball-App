@@ -275,6 +275,9 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .subw .subbtns .btn{flex:1 1 0;min-width:0;min-height:38px;font-size:16px;padding:2px 6px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subw .subbtns .skip{flex:0 0 auto;padding:2px 12px}
 .subw.now.opt{border-style:dashed;border-width:2px;background:light-dark(#fff1f2,#2a0e14)}.subw.now:not(.opt){border-width:3px}
+@keyframes tapfx{0%{filter:brightness(1.6);transform:scale(.96)}100%{filter:none;transform:none}}.tapfx{animation:tapfx .35s ease-out}
+@keyframes bump{0%{transform:scale(1.35);color:#f2b705}100%{transform:none}}.bump{animation:bump .45s ease-out}
+.gsub.unp b{color:#b45309}.gsub.unp{outline:2px dashed #f2b705;outline-offset:1px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -391,6 +394,10 @@ function syncDs(rot,serving){const r=dsRule();if(r)r.on=dsOnAt(rot,serving===und
 const pnn=id=>{const p=P(id);return p?(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+p.name:'—'};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#toast');if(t){t.style.display='none';clearTimeout(toast.t);e.stopPropagation()}},true);
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+function tapOK(id){const n=Date.now();if(tapOK.l===id&&n-tapOK.t<750)return false;tapOK.l=id;tapOK.t=n;return true}
+function tapFx(w){try{const b=$(w?'bWin':'bLose');b.classList.remove('tapfx');void b.offsetWidth;b.classList.add('tapfx');
+ document.querySelectorAll('.sline .sc span:'+(w?'first-of-type':'last-of-type')+',#gR .score>div:'+(w?'first-child':'last-child')).forEach(x=>{x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')});
+ if(navigator.vibrate)navigator.vibrate(30);else{let h=$('hapt');if(!h){h=document.createElement('label');h.id='hapt';h.style.cssText='position:fixed;left:-99px;opacity:0';h.innerHTML='<input type="checkbox" switch>';document.body.appendChild(h)}h.click()}}catch(e){}}
 function toast(t){const e=$('toast');e.innerHTML='<span></span><button class="tx" aria-label="Close">×</button>';e.firstChild.textContent=t;e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 
 /* ---------- who is where ---------- */
@@ -679,7 +686,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'bLive':peek=0;renderGame();return;
   case'gNew':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}const had=freshMatch(true);renderGame();return toast(had?'Saved to Past matches. New match ready: enter the opponent on the Match tab.':'New match ready.')}
   case'bLast':return openRally();case'bFix':return openFix();
-  case'bWin':return point(true);case'bLose':return point(false);
+  case'bWin':case'bLose':{const w=b.id==='bWin';if(e.isTrusted&&!tapOK(b.id))return;point(w);tapFx(w);return}
   case'bUndoT':case'bUndo':undo();peek=0;break;
   case'bSheet':{const pv=$('nsPlan')?.value;withTempPlan(pv,openSheet);$('shBody').dataset.plan=pv||'';return}
   case'bNextSet':{const m=M(),pv=$('nsPlan')?.value;push();if(pv){const h=JSON.parse(g.hist[g.hist.length-1]);h.full=1;g.hist[g.hist.length-1]=JSON.stringify(h)}m.set++;m.sets.push({us:0,them:0,win:null});g.us=0;g.them=0;g.rot=+$('nsRot').value;g.serve=$('nsSrv').value==='1';S.subs=S.subs.filter(x=>!x.adhoc);S.subs.forEach(x=>delete x.ret);if(pv){applyPlan(pv);toast('Loaded '+S.plans.find(x=>x.id===pv).name)}syncDs(g.rot);delete m.lastOcc;break}
@@ -860,16 +867,16 @@ function optsPref(sel,blank,skip,pref,lab){const ok=p=>(!p.out&&!(skip&&skip.has
 const roleSkip=k=>new Set(Object.entries(S.roles).filter(([r])=>r!==k&&(LIB.has(k)||LIB.has(r))).map(([,v])=>v));
 const boxSubs=k=>S.subs.filter(r=>r.out===k&&!r.auto&&!r.adhoc),boxAll=k=>[...boxSubs(k),...(S.parked||[]).filter(r=>r.out===k).map(r=>({...r,_off:1}))].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
 function gridBox(k){const i=SPOT.indexOf(k),p=P(S.roles[k]),dr=k==='OH2'?dsRule():null;
- const subs=boxAll(k).map(r=>`<div class="gsub${r._off?' goff':''}"><b>⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'}</b><small>${r._off?'not active':r.when==='always'?'always':r.when+' row'}${r.on?' <span class="gst">STARTS</span>':''}</small></div>`).join('')
-  +(dr?`<div class="gsub"><b>⇄ ${P(dr.inp)?'#'+esc(P(dr.inp).num)+' '+esc(P(dr.inp).name):'(pick)'}</b><small>DS swap, front</small></div>`:'');
+ const subs=boxAll(k).map(r=>`<div class="gsub${r._off?' goff':''}${P(r.inp)?'':' unp'}"><b>⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'Pick a player'}</b><small>${r._off?'not active':r.when==='always'?'always':r.when+' row'}${r.on?' <span class="gst">STARTS</span>':''}</small></div>`).join('')
+  +(dr?`<div class="gsub${P(dr.inp)?'':' unp'}"><b>⇄ ${P(dr.inp)?'#'+esc(P(dr.inp).num)+' '+esc(P(dr.inp).name):'Pick a player'}</b><small>DS swap, front</small></div>`:'');
  return`<button class="gbox${i===0?' gsrv':''}${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">${ROMAN[i]}${i===0?' · serves':''}</span><span class="gnum">${p?esc(p.num):'—'}</span><span class="gnm">${p?esc(p.name):'Tap to pick'}</span><span class="gpos">${PABB[k]}</span>${subs}</button>`}
 function libBox(k){const p=P(S.roles[k]),sv=k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'),i=SPOT.indexOf(sv);
- return`<button class="gbox glib${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">Libero ${k==='L'?1:2}</span><span class="gnum gl">${p?esc(p.num)+' '+esc(p.name):'—'}</span><span class="gpos">${p?(i>=0?`serves for ${ROMAN[i]}${P(S.roles[sv])?' (#'+esc(P(S.roles[sv]).num)+')':''}`:'does not serve'):'Tap to pick'}</span>${boxSubs(k).map(r=>`<span class="gsub">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'(pick)'}</span>`).join('')}</button>`}
+ return`<button class="gbox glib${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">Libero ${k==='L'?1:2}</span><span class="gnum gl">${p?esc(p.num)+' '+esc(p.name):'—'}</span><span class="gpos">${p?(i>=0?`serves for ${ROMAN[i]}${P(S.roles[sv])?' (#'+esc(P(S.roles[sv]).num)+')':''}`:'does not serve'):'Tap to pick'}</span>${boxSubs(k).map(r=>`<span class="gsub${P(r.inp)?'':' unp'}">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'Pick a player'}</span>`).join('')}</button>`}
 function sheetGrid(){return`<div class="gnet">NET</div><div class="ggrid">${['S2','M1','OH1'].map(gridBox).join('')}</div><div class="gatk"></div><div class="ggrid">${['OH2','M2','S1'].map(gridBox).join('')}</div>
  <div class="glibs">${libBox('L')}${libBox('L2')}</div><p class="hint">Roman numerals are the serving order. Tap a box to pick the player and her sub.</p>`}
 function boxPanel(k,lk){const def=ROLES.find(x=>x[0]===k),i=SPOT.indexOf(k),lib=LIB.has(k);
  const subRows=boxAll(k).map(r=>`<div class="subrow bsub${r._off?' boff':''}" data-id="${r.id}">
-   <label>Sub<select data-f="inp" aria-label="Player coming in">${optsPref(r.inp,false,null,p=>lib?p.lib:p.ds,lib?'Liberos':'DS players')}</select></label>
+   <label>Sub<select data-f="inp" aria-label="Player coming in">${r.inp?'':'<option value="" selected>— pick a player —</option>'}${optsPref(r.inp,false,null,p=>lib?p.lib:p.ds,lib?'Liberos':'DS players')}</select></label>
    ${lib?'':`<label>She plays<select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([w,v])=>`<option value="${w}" ${w===r.when?'selected':''}>${v.replace('when ','')}</option>`).join('')}</select></label>`}
    ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter here, so this sub does nothing.</p>':''}
    ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">A DS for an outside goes in only when that outside is in the back row. Pick back row.</p>':''}
@@ -970,7 +977,7 @@ function renderSetup(){
   </fieldset>${dup.length?`<p class="warn">Check: ${esc(dup.join('; '))}.</p>`:''}</div>
  <div class="card"${S.ui?.listv?'':' style="display:none"'}><h2>Planned subs</h2><p>Set them up now and leave them off. Flip one on from the Game screen when you make the change, and the court shows the sub with a red ring.</p>
   <div id="subList">${S.subs.filter(r=>!r.auto).map(r=>`<div class="subrow" data-id="${r.id}">
-   <select data-f="inp" aria-label="Player coming in">${opts(r.inp)}</select>
+   <select data-f="inp" aria-label="Player coming in">${r.inp?'':'<option value="" selected>— pick a player —</option>'}${opts(r.inp)}</select>
    <select data-f="out" aria-label="Replaces role">${ROLES.map(([k])=>`<option value="${k}" ${k===r.out?'selected':''}>for ${esc(pnn(S.roles[k]))} (${k})</option>`).join('')}</select>
    <select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([k,v])=>`<option value="${k}" ${k===r.when?'selected':''}>${v}</option>`).join('')}</select>
    ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter in this spot, so this sub does nothing. Change it or remove it.</p>':''}
@@ -995,7 +1002,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.35.2</p>`;
+ <p class="ver">App version 0.36</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
