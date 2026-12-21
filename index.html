@@ -287,7 +287,11 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 #game .subw .btn{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;flex:0 0 auto!important}
 .netl{text-align:center;font-size:12px;font-weight:800;letter-spacing:.12em;color:light-dark(#475569,#94a3b8);margin:-10px 0 -12px;position:relative;z-index:0}
 #bWin,#bLose{min-height:50px!important}#game .subw{margin:5px 0!important}#game .subw .btn{min-height:42px!important}
-#moreA{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;background:#e11d48;color:#fff;border:0;border-radius:24px;padding:10px 16px;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#errDlg .ehd{display:grid;grid-template-columns:1fr 1fr 34px;gap:10px;align-items:center}#errDlg .enm{min-width:0}#errDlg .enm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#errDlg .enm small{display:block;font-size:14px;font-weight:600;opacity:.7;white-space:nowrap}
+#errDlg .ehd .sohd{margin:0!important;min-height:42px!important;padding:2px 10px!important;font-size:17px!important;white-space:nowrap;width:100%}#errDlg .ehd .sohd[hidden]{display:none}
+.sline .rs{align-self:flex-start}.undc{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.setr{font-size:13px;color:var(--mute);white-space:nowrap}
+body.dlgopen #moreA{display:none!important}#game .subw.tight .btn{font-size:16px!important;padding:4px 8px!important}#game .subw.tight .subbtns{gap:4px}
+#moreA{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;background:#e11d48;color:#fff;border:0;border-radius:24px;padding:10px 16px;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -306,7 +310,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 </main>
 <div class="toast" id="toast" role="status"></div>
 <div id="errDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="errT">
- <div class="dhead"><b id="errT">Error</b><button class="btn sohd" id="errSo" data-subout="1">⇄ Sub out</button><button class="x" id="errX" aria-label="Close">×</button></div>
+ <div class="dhead ehd"><div class="enm"><b id="errT">Error</b><small id="errPos"></small></div><button class="btn sohd" id="errSo" data-subout="1">⇄ Sub out</button><button class="x" id="errX" aria-label="Close">×</button></div>
  <div class="egrid" id="errGrid"></div>
 </div></div>
 <div id="cfDlg" class="dlg" hidden><div class="dbox" role="dialog" aria-modal="true" aria-labelledby="cfT">
@@ -527,7 +531,10 @@ const PKA=(lab)=>`<span class="pkw"><button class="pka" data-peek="-1" aria-labe
 const usLab=()=>((S.cfg?.team||'').trim().slice(0,4)||'Us');
 const oppSug=m=>((m.opp||'').trim().split(/\s+/)[0]||'').slice(0,4);
 const themLab=m=>((m.oppShort||'').trim()||oppSug(m)||'Them');
-function altBadge(){let b=$('moreA');const gm=$('game'),bars=gm&&gm.offsetParent!==null?[...gm.querySelectorAll('.subw')]:[],hid=bars.filter(x=>x.getBoundingClientRect().top>innerHeight-40);
+function altBadge(){document.body.classList.toggle('dlgopen',[...document.querySelectorAll('.dlg')].some(d=>!d.hidden)||!!document.querySelector('.bpan'));
+ const gb=$('game');if(gb){const ws=[...gb.querySelectorAll('.subw')];const sn=ws.find(x=>!x.classList.contains('now'));if(sn)ws.filter(x=>x.classList.contains('now')&&(sn.compareDocumentPosition(x)&4)).forEach(n=>sn.parentElement.insertBefore(n,sn));
+  ws.forEach(x=>{const t=x.querySelector('.subt'),b2=x.querySelector('b');if(t&&b2&&!t.dataset.f&&t.scrollWidth>t.clientWidth+1){t.dataset.f=1;x.classList.add('tight');b2.textContent=b2.textContent.split(' ')[0]}})}
+ let b=$('moreA');const gm=$('game'),bars=gm&&gm.offsetParent!==null?[...gm.querySelectorAll('.subw')]:[],hid=bars.filter(x=>x.getBoundingClientRect().top>innerHeight-40);
  if(!hid.length){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='moreA';b.addEventListener('click',()=>{const h=[...document.querySelectorAll('#game .subw')].find(x=>x.getBoundingClientRect().top>innerHeight-40);if(h)h.scrollIntoView({behavior:'smooth',block:'center'})});document.body.appendChild(b)}
  const red=hid.some(x=>x.classList.contains('now'));b.style.background=red?'#e11d48':'#c88a00';b.textContent=`▼ ${hid.length} more ${red?'sub alert':'heads-up'}${hid.length>1?'s':''}`;b.hidden=false}
 addEventListener('scroll',()=>altBadge(),{passive:true});addEventListener('resize',()=>altBadge());
@@ -549,7 +556,7 @@ function renderGame(){setTimeout(altBadge,0);
  const warn=done||m.over?'':sw+(peek?'':dsBars()+inReminders())+'';
  const who=lsv+(vs&&R.srv?`<div class="srv">Server: <b>${esc(pname(R.srv.pid))}</b></div>`:`<div class="srv">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
  const nxS=nextSrv(vr),nxT=nxS?`${esc(pnn(nxS.pid))}${nxS.lib?' (libero)':''}${nxS.plan?' (if subbed)':''}`:'—';
- const bigSrv=`<div class="rsi">Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}</div>`+(vs&&R.srv?`<div class="rsl">Serving${R.out.L.lout?' · libero out':so?' · libero, for '+esc(pname(so.forPid)):R.srv.role==='L'||R.srv.role==='L2'?' · libero':''}</div><div class="rsn">${esc(pnn(R.srv.pid))}</div><div class="rsx">Next: <b>${nxT}</b></div>`:`<div class="rsl">Up next${nxS?.lib?' · libero':nxS?.plan?' · if subbed':''}</div><div class="rsn">${nxS?esc(pnn(nxS.pid)):'—'}</div><div class="rsx">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
+ const setInfo=`Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}`;const bigSrv=(vs&&R.srv?`<div class="rsl">Serving${R.out.L.lout?' · libero out':so?' · libero, for '+esc(pname(so.forPid)):R.srv.role==='L'||R.srv.role==='L2'?' · libero':''}</div><div class="rsn">${esc(pnn(R.srv.pid))}</div><div class="rsx">Next: <b>${nxT}</b></div>`:`<div class="rsl">Up next${nxS?.lib?' · libero':nxS?.plan?' · if subbed':''}</div><div class="rsn">${nxS?esc(pnn(nxS.pid)):'—'}</div><div class="rsx">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
  const np=m.pts.filter(x=>x.s===m.set).length;const whoS=vs&&R.srv?`Server: <b>${esc(pname(R.srv.pid))}</b>${vs&&R.out.L.lout?' (libero out)':so?` (libero, for ${esc(pname(so.forPid))})`:''}`:`Setter: <b>${esc(pname(R.out.S.pid))}</b>`;
  $('gL').innerHTML=`<div class="rot">${peek?'Preview':'Live'}</div>
   <div>${PKA(`<span class="mode ${vs?'':'r'}" style="font-size:19px">${RL(vr,vs)}</span>`)}</div>
@@ -569,7 +576,7 @@ function renderGame(){setTimeout(altBadge,0);
    <div class="row2"><button class="btn" data-v="setup">Change lineup first</button><button class="btn" id="bSheet">Lineup sheet</button></div><button class="btn big" id="bNextSet">Start set ${next+1}</button></div>`:'';
  const pk=peek?`<div class="peek"><b>Preview: ${RL(vr,vs)} · live is ${RL(g.rot,g.serve)}</b><button class="btn" id="bLive">Back to live game</button></div>`:'';
  const setl=`${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}`;
- $('rtop').innerHTML=`${PKA(`<span class="mode ${vs?'':'r'}">${peek?'Preview: ':''}${RL(vr,vs)}</span>`)}<div class="sline"><div class="rs">${bigSrv}</div><div class="sc"><span>${g.us}<small>${esc(usLab())}</small></span><i>–</i><span>${g.them}<small>${esc(themLab(m))}</small></span></div><button class="btn u" id="bUndoT" aria-label="Undo last point" ${g.hist.length?'':'disabled'}>↶</button></div>`;
+ $('rtop').innerHTML=`${PKA(`<span class="mode ${vs?'':'r'}">${peek?'Preview: ':''}${RL(vr,vs)}</span>`)}<div class="sline"><div class="rs">${bigSrv}</div><div class="sc"><span>${g.us}<small>${esc(usLab())}</small></span><i>–</i><span>${g.them}<small>${esc(themLab(m))}</small></span></div><div class="undc"><div class="setr">${setInfo}</div><button class="btn u" id="bUndoT" aria-label="Undo last point" ${g.hist.length?'':'disabled'}>↶</button></div></div>`;
  $('gR').innerHTML=`<div class="setline">${m.opp?'vs '+esc(m.opp)+' · ':''}Set ${m.set+1} · Sets ${w}–${l}${target(m,m.set)?` · to ${target(m,m.set)}`:''}</div>
   <div class="score"><div>${g.us}<small>${esc(usLab())}</small></div><div>${g.them}<small>${esc(themLab(m))}</small></div></div><div class="who">${who}</div>
   ${pk}${banner}${tossBar(np,done)}
@@ -697,10 +704,10 @@ let errFor=null;
 function openErr(k){const g=S.game,R=resolve(g.serve?'serve':'recv',g.rot),o=R.out[k];if(!o)return;
  if(curSet().win)return toast('This set is over. Start the next set first.');
  errFor={pid:o.pid,role:o.role};const p=P(o.pid),isSrv=g.serve&&R.srv===o;
- $('errT').innerHTML=`${esc(p?'#'+p.num+' ':'')}${esc(p?p.name:'?')} <small class="ersub">${esc(o.role==='L'||o.role==='L2'?'libero':o.role)} · ${o.row==='front'?'front row':'back row'}</small>`;$('errSo').hidden=o.role==='L'||o.role==='L2';
+ $('errT').textContent=`${p?'#'+p.num+' ':''}${p?p.name:'?'}`;$('errPos').textContent=`${o.role==='L'||o.role==='L2'?'libero':o.role} · ${o.row==='front'?'front row':'back row'}`;$('errSo').hidden=o.role==='L'||o.role==='L2';
  $('errGrid').innerHTML=`<div class="pcol pw"><h4>Point for us</h4>${ordW(isSrv,o.row).map(([k,n])=>`<button class="btn ebtn" data-win="${k}">${n}</button>`).join('')}</div><div class="pcol pl"><h4>Point for them</h4>${ordE(isSrv,o.row,g.serve,k==='S').map(([k,n])=>`<button class="btn ebtn${k==='pass'||k==='srv'?' top':''}" data-err="${k}">${n}</button>`).join('')}</div>`;
- $('errDlg').hidden=false;$('errGrid').querySelector('button').focus()}
-function closeErr(){$('errDlg').hidden=true;errFor=null}
+ $('errDlg').hidden=false;altBadge();$('errGrid').querySelector('button').focus()}
+function closeErr(){$('errDlg').hidden=true;errFor=null;altBadge()}
 $('errDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='errDlg'||b?.id==='errX')return closeErr();
  if(b?.dataset.subout&&errFor){$('errSo').hidden=true;const role=errFor.role,list=bench(role),who=errFor.pid;
   const m=M(),max=+(S.cfg?.subMax??15),used=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;
@@ -1061,7 +1068,7 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.40</p>`;
+ <p class="ver">App version 0.41</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
