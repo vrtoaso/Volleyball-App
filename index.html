@@ -282,6 +282,11 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 #game .subw .subt{flex:1 1 auto;min-width:0}#game .subw .subbtns{display:flex;gap:6px;flex:0 0 auto;margin:0}#game .subw .btn{min-height:46px;font-size:18px;padding:4px 12px;margin:0}
 #game .subw.soon{display:block;text-align:center;padding:9px 12px;font-size:19px}
 .rs .rsl{font-size:16px!important;letter-spacing:.05em!important}.rs .rsx{font-size:18px!important}
+#game .subw.now.opt{border-style:solid!important;border-width:2px!important}#game .subw.now:not(.opt){background:light-dark(#fecdd3,#5a1022);border-width:3px}
+.swi{width:26px;height:22px;vertical-align:-5px;margin-right:6px;flex:0 0 auto}#game .subw .subt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game .subw .btn{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;flex:0 0 auto!important}
+.netl{text-align:center;font-size:12px;font-weight:800;letter-spacing:.12em;color:light-dark(#475569,#94a3b8);margin:-10px 0 -12px;position:relative;z-index:0}
+#bWin,#bLose{min-height:50px!important}#game .subw{margin:5px 0!important}#game .subw .btn{min-height:42px!important}
 #moreA{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;background:#e11d48;color:#fff;border:0;border-radius:24px;padding:10px 16px;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 </style>
 </head>
@@ -345,7 +350,12 @@ const ARC={OHf:'#047857',S:'#1d4ed8'};
 const FRONT=new Set(['M','OP','OHf']);
 const ROLES=[['S1','1 · Setter','serves first, sets R1–3, opposite R4–6'],['OH1','2 · Outside','front row R1, R5, R6'],['M1','3 · Middle','front row R1, R2, R6'],['S2','4 · Opposite','2nd setter: opposite R1–3, sets R4–6'],['OH2','5 · Outside / DS','front row R2, R3, R4. A DS starting here needs a sub in R2'],['M2','6 · Middle back','front row R3, R4, R5'],['L','Libero 1','not in the starting six. Comes in for whichever middle is in the back row'],['L2','Libero 2','optional. Only one libero on court at a time']];
 const SUBWHEN={front:'front row only',back:'back row only',always:'rest of set'};
-const whenLab=(r,k)=>r.when==='always'?'rest of set':MIDR.has(k||r.out)&&r.when==='back'?'serves for her':r.when+' row only';
+const isSO=r=>r.when==='back'&&(MIDR.has(r.out)||!!r.so);
+const whenVal=r=>isSO(r)?'serve':r.when;
+/* the choices that make sense for this spot, with the reason when one doesn't */
+function whenOpts(k){const nm=P(S.roles[k])?.name||'the starter',ls=libServes(k);
+ return[['front','Front row only',''],['back','Back row only',MIDR.has(k)?'the libero plays back row here':''],['serve','Serves for '+nm,ls?'the libero serves for this spot':''],['always','Rest of set','']]}
+const whenLab=(r,k)=>r.when==='always'?'rest of set':isSO(r)?'serves for '+(P(S.roles[k||r.out])?.name||'starter'):r.when+' row only';
 
 /* ---------- state ---------- */
 const KEY='rot62.v1';
@@ -367,7 +377,7 @@ const pname=id=>P(id)?.name||'—';
 /* short name for the circles: 4 letters max for every player (Vinnie's call), so all names draw at one size */
 function sugShort(p){return (p.name||'').trim().slice(0,4)}
 const sname=p=>p?(((p.short||'').trim()||sugShort(p)).slice(0,4)):'?';
-const dsOH=r=>!r.auto&&(r.out==='OH1'||r.out==='OH2')&&!P(S.roles[r.out])?.ds;
+const dsOH=r=>!r.auto&&(r.out==='OH1'||r.out==='OH2')&&!P(S.roles[r.out])?.ds&&!!P(r.inp)?.ds;
 /* DS at spot 5: an automatic swap rule. The DS is the OH2 starter; the front-row outside is "in" whenever OH2 is front row. */
 /* popup order by where the tapped player is (fixed per situation, never by counts) */
 const OW={srv:['ace','kill','fb','tip','blk','oth'],front:['kill','blk','tip','fb','oth'],back:['fb','kill','tip','oth','blk']};
@@ -383,15 +393,15 @@ const MIDR=new Set(['M1','M2']);
 function subsUsedTxt(){const m=M(),max=+(S.cfg?.subMax??15),u=(m.subsLog||[]).filter(x=>x.s===m.set&&!x.lib).length;return max?`${u}/${max} subs`:`${u} subs`}
 function libServes(sp){const ok=k=>S.roles[k]&&P(S.roles[k])&&!P(S.roles[k]).out;return((S.lsrv||'M1')===sp&&ok('L'))||(!!S.roles.L2&&S.lsrv2===sp&&ok('L2'))}
 /* a middle's back row is covered by the libero, so a back-row sub for a middle only comes in to serve for her */
-function dueAt(r,rot,serving){if(r.id==='ds5')return dsOnAt(rot,serving);if(r.when==='always')return rowOf(r.out,rot)===wantRow(r);if(MIDR.has(r.out)&&r.when==='back')return!!serving&&SPOT[rot-1]===r.out&&!libServes(r.out);if(rowOf(r.out,rot)!==r.when)return false;if(r.sf&&r.when==='back'&&serving&&SPOT[rot-1]===r.out)return false;return true}
+function dueAt(r,rot,serving){if(r.id==='ds5')return dsOnAt(rot,serving);if(r.when==='always')return rowOf(r.out,rot)===wantRow(r);if(isSO(r))return!!serving&&SPOT[rot-1]===r.out&&!libServes(r.out);if(rowOf(r.out,rot)!==r.when)return false;if(r.sf&&r.when==='back'&&serving&&SPOT[rot-1]===r.out)return false;return true}
 function inReminders(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(oc)),groups={};
  S.subs.filter(planIn).forEach(r=>{if(oc[r.out]!==S.roles[r.out]||on.has(r.inp)||(r.when==='front'&&P(S.roles[r.out])?.ds))return;(groups[r.out]=groups[r.out]||[]).push(r)});
  return Object.entries(groups).map(([role,rs])=>{const st=S.roles[role],now=rs.filter(r=>dueAt(r,g.rot,g.serve)&&!r.skip),soon=rs.filter(r=>!dueAt(r,g.rot,g.serve)&&dueAt(r,nx,true)&&!(r.sf&&r.when==='back'));
-  const after=rs.filter(r=>!MIDR.has(role)&&r.sf&&r.when==='back'&&rowOf(role,g.rot)==='back'&&!dueAt(r,g.rot,g.serve)&&!r.skip);
-  if(now.length)return`<div class="subw now opt"><span class="subt">Planned sub${now.length>1?'':`: <b>${esc(pnn(now[0].inp))}</b>`} in for <b>${esc(pnn(st))}</b>${now.every(r=>r.when==='always')?' (rest of set)':''}</span><span class="subbtns">${now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${now.length>1?esc(pnn(r.inp)):'Do it'}</button>`).join('')}<button class="btn skip" data-skip="${role}">${now.some(r=>r.when==='always')?'Keep '+esc(P(st)?.name||''):'Skip'}</button></span></div>`;
+  const after=rs.filter(r=>!isSO(r)&&r.sf&&r.when==='back'&&rowOf(role,g.rot)==='back'&&!dueAt(r,g.rot,g.serve)&&!r.skip);
+  if(now.length)return bar('now opt',`${SWI}<b>${esc(sh(st))}</b>`,now.filter((r,i)=>now.findIndex(x=>x.inp===r.inp)===i).map(r=>`<button class="btn" data-doit="${r.id}">${esc(sh(r.inp))}</button>`).join('')+`<button class="btn skip" data-skip="${role}">Keep</button>`);
   if(after.length)return`<div class="subw soon">After <b>${esc(pnn(st))}</b> serves: <b>${after.map(r=>esc(pnn(r.inp))).join(' or ')}</b> comes in</div>`;
-  if(soon.length)return`<div class="subw soon">Next rotation: <b>${soon.map(r=>esc(pnn(r.inp))).join(' or ')}</b> in for <b>${esc(pnn(st))}</b>${soon.every(r=>r.when==='always')?' (planned, rest of set)':''}</div>`;
-  if(!MIDR.has(role)&&rs.some(r=>r.sf&&r.when==='back'&&rowOf(role,nx)==='back'&&rowOf(role,g.rot)!=='back'))return`<div class="subw soon">Next rotation <b>${esc(pnn(st))}</b> serves, then ${rs.map(r=>esc(pnn(r.inp))).join(' or ')} comes in</div>`;return''}).join('')}
+  if(soon.length)return`<div class="subw soon">Next rotation: <b>${soon.map(r=>esc(sh(r.inp))).join(' or ')}</b> for <b>${esc(sh(st))}</b>${soon.every(r=>r.when==='always')?' (rest of set)':''}</div>`;
+  if(rs.some(r=>!isSO(r)&&r.sf&&r.when==='back'&&rowOf(role,nx)==='back'&&rowOf(role,g.rot)!=='back'))return`<div class="subw soon">Next rotation <b>${esc(pnn(st))}</b> serves, then ${rs.map(r=>esc(pnn(r.inp))).join(' or ')} comes in</div>`;return''}).join('')}
 /* a DS (roster tick) is back row only however she got on court; her front-row replacement is never another DS */
 function dsBars(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(oc)),dr=dsRule(),m=M(),keep=S.ui?.dsKeep||[];let h='';
  SPOT.forEach(k=>{const pid=oc[k],p=P(pid);if(!p?.ds||keep.includes(m.id+'|'+m.set+'|'+pid))return;
@@ -400,9 +410,12 @@ function dsBars(){const g=S.game,oc=occ(),nx=g.rot%6+1,on=new Set(Object.values(
   const ar=S.subs.find(r=>r.on&&r.out===k&&r.inp===pid);if(ar&&ar.when!=='always'&&ar.id!=='ds5'&&!P(ar.ret||S.roles[k])?.ds)return;
   const c=[],add=id=>{if(id&&id!==pid&&P(id)&&!P(id).out&&!P(id).ds&&!on.has(id)&&!c.includes(id))c.push(id)};
   add(ar?.ret);add(S.roles[k]);if(k==='OH2'&&dr)add(dr.inp);S.subs.filter(r=>r.out===k&&r.when==='front'&&!r.adhoc).forEach(r=>add(r.inp));const nm=c.slice(0,3);
-  if(fNow)h+=nm.length===1?`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(nm[0]))}</b> in for DS <b>${esc(pnn(pid))}</b></span><span class="subbtns"><button class="btn" data-dsin="${k}|${esc(nm[0])}">Done</button><button class="btn skip" data-dskeep="${esc(pid)}">Keep her</button></span></div>`
-   :`<div class="subw now"><span class="subt">Sub now: DS <b>${esc(pnn(pid))}</b> is front row${nm.length?'':'. Tap her, then Sub out'}</span><span class="subbtns">${nm.map(id=>`<button class="btn" data-dsin="${k}|${esc(id)}">${esc(pnn(id))}</button>`).join('')}<button class="btn skip" data-dskeep="${esc(pid)}">Keep her</button></span></div>`;
+  if(fNow)h+=bar('now',`${SWI}DS <b>${esc(sh(pid))}</b>`,(nm.length?nm.map(id=>`<button class="btn" data-dsin="${k}|${esc(id)}">${esc(sh(id))}</button>`).join(''):'<span class="hint">Tap her, then Sub out</span>'.replace('her','the player'))+`<button class="btn skip" data-dskeep="${esc(pid)}">Keep</button>`);
   else h+=`<div class="subw soon">Next rotation: ${nm.length?`<b>${nm.map(id=>esc(pnn(id))).join(' or ')}</b> in for DS <b>${esc(pnn(pid))}</b>`:`DS <b>${esc(pnn(pid))}</b> goes front row`}</div>`});return h}
+const SWI='<svg class="swi" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 6.5h16M15 2.5l4 4-4 4M23 15.5H7M11 11.5l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const sh=id=>{const p=P(id);return p?(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+sname(p):'—'};
+/* one alert bar: who is affected on the left, every possible choice as a button on the right */
+const bar=(cls,lab,btns)=>`<div class="subw ${cls}"><span class="subt">${lab}</span><span class="subbtns">${btns}</span></div>`;
 const RL=(rot,sv)=>`${sv?'Serving':'Serve receive'} ${rot}`;
 const dsRule=()=>S.subs.find(r=>r.id==='ds5');
 /* who serves in the next serving rotation, following libero, DS box and planned-sub rules */
@@ -520,19 +533,19 @@ function altBadge(){let b=$('moreA');const gm=$('game'),bars=gm&&gm.offsetParent
 addEventListener('scroll',()=>altBadge(),{passive:true});addEventListener('resize',()=>altBadge());
 function renderGame(){setTimeout(altBadge,0);
  const g=S.game,m=M(),[vr,vs]=peek?peekView():liveView(),kind=vs?'serve':'recv',R=resolve(kind,vr),c=curSet(),done=!!c.win,[w,l]=setsWon(m);
- $('court').innerHTML=svgCourt(kind,vr,true);$('court').classList.toggle('peeking',!!peek);
+ $('court').innerHTML='<div class="netl">NET</div>'+svgCourt(kind,vr,true).replace(/<text[^>]*>NET<\/text>/,'');$('court').classList.toggle('peeking',!!peek);
  const so=vs&&R.srv?.lserve?R.srv:null;
  const lsv=vs&&R.out.L.lout?`<div class="srv">Libero out: <b>${esc(pname(R.out.L.pid))}</b> serves this rotation</div>`:so?`<div class="srv">Libero <b>${esc(pname(so.pid))}</b> serves for ${esc(pname(so.forPid))}</div>`:'';
- const nx=g.rot%6+1,dr=dsRule(),oc=occ(),dsIn=peek||!dr||dr.on||!P(dr.inp)||P(dr.inp).out||oc.OH2===dr.inp?'':rowOf('OH2',g.rot)==='front'?`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></span><span class="subbtns"><button class="btn" data-doin="ds5">Done</button></span></div>`:rowOf('OH2',nx)==='front'?`<div class="subw soon">Next rotation: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></div>`:'';
+ const nx=g.rot%6+1,dr=dsRule(),oc=occ(),dsIn=peek||!dr||dr.on||!P(dr.inp)||P(dr.inp).out||oc.OH2===dr.inp?'':rowOf('OH2',g.rot)==='front'?bar('now',`${SWI}DS <b>${esc(sh(oc.OH2))}</b>`,`<button class="btn" data-doin="ds5">${esc(sh(dr.inp))}</button>`):rowOf('OH2',nx)==='front'?`<div class="subw soon">Next rotation: <b>${esc(pnn(dr.inp))}</b> in for DS <b>${esc(pnn(oc.OH2))}</b></div>`:'';
  const sw=dsIn+(peek?'':S.subs.filter(r=>r.on&&r.when!=='always'&&P(r.inp)&&!(r.out==='OH2'&&r.when==='back'&&dsRule()?.inp)).map(r=>{const st=r.ret||S.roles[r.out];
   if(r.id==='ds5'&&r.sf){if(dsOnAt(g.rot,g.serve))return rowOf('OH2',g.rot)!=='front'?`<div class="subw soon">After <b>${esc(pnn(r.inp))}</b> serves: <b>${esc(pnn(st))}</b> comes in</div>`:rowOf('OH2',nx)!=='front'?`<div class="subw soon">Next rotation <b>${esc(pnn(r.inp))}</b> serves, then <b>${esc(pnn(st))}</b> comes in</div>`:'';
-   return`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b></span><span class="subbtns"><button class="btn" data-done="${r.id}">Done</button></span></div>`}
+   return bar('now',`${SWI}<b>${esc(sh(r.inp))}</b>`,`<button class="btn" data-done="${r.id}">${esc(sh(st))}</button>`)}
   if(P(st)?.ds&&r.when==='back'&&P(r.inp)?.ds)return'';
   if(r.hold)return'';const srvNow=g.serve&&SPOT[g.rot-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out));
   if(MIDR.has(r.out)&&r.when==='front'&&rowOf(r.out,g.rot)==='back'&&!srvNow)return'';
-  if(rowOf(r.out,g.rot)!==r.when)return srvNow?`<div class="subw now"><span class="subt">Who serves?</span><span class="subbtns"><button class="btn" data-done="${r.id}">${esc(P(st)?.name||'')}</button><button class="btn skip" data-hold="${r.id}">${esc(P(r.inp)?.name||'')}</button></span></div>`
-   :`<div class="subw now"><span class="subt">Sub now: <b>${esc(pnn(st))}</b> in for <b>${esc(pnn(r.inp))}</b></span><span class="subbtns"><button class="btn" data-done="${r.id}">Done</button><button class="btn skip" data-hold="${r.id}">Keep ${esc(P(r.inp)?.name||'')}</button></span></div>`;
-  if(rowOf(r.out,nx)!==r.when)return SPOT[nx-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out))?`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> or <b>${esc(pnn(r.inp))}</b> serves (you pick)</div>`:`<div class="subw soon">Next rotation: <b>${esc(pnn(st))}</b> back in for <b>${esc(pnn(r.inp))}</b></div>`;return''}).join(''));
+  if(rowOf(r.out,g.rot)!==r.when)return srvNow?bar('now','Who serves?',`<button class="btn" data-done="${r.id}">${esc(sh(st))}</button><button class="btn skip" data-hold="${r.id}">${esc(sh(r.inp))}</button>`)
+   :bar('now',`${SWI}<b>${esc(sh(r.inp))}</b>`,`<button class="btn" data-done="${r.id}">${esc(sh(st))}</button><button class="btn skip" data-hold="${r.id}">Keep</button>`);
+  if(rowOf(r.out,nx)!==r.when)return SPOT[nx-1]===r.out&&!(MIDR.has(r.out)&&libServes(r.out))?`<div class="subw soon">Next rotation: <b>${esc(sh(st))}</b> or <b>${esc(sh(r.inp))}</b> serves (you pick)</div>`:`<div class="subw soon">Next rotation: <b>${esc(sh(st))}</b> back for <b>${esc(sh(r.inp))}</b></div>`;return''}).join(''));
  const warn=done||m.over?'':sw+(peek?'':dsBars()+inReminders())+'';
  const who=lsv+(vs&&R.srv?`<div class="srv">Server: <b>${esc(pname(R.srv.pid))}</b></div>`:`<div class="srv">Setter: <b>${esc(pname(R.out.S.pid))}</b></div>`);
  const nxS=nextSrv(vr),nxT=nxS?`${esc(pnn(nxS.pid))}${nxS.lib?' (libero)':''}${nxS.plan?' (if subbed)':''}`:'—';
@@ -650,7 +663,7 @@ function subIssues(role,pid){const m=M(),g=S.game,iss=[],warn=[];if(role==='L'||
  return{iss,warn}}
 let pend=null;
 function onCourtElsewhere(role,pid){const o=occ();for(const k of SPOT)if(k!==role&&o[k]===pid)return k;if(role!=='L'&&role!=='L2'&&(pid===o.LIB))return'L';return null}
-function guarded(role,pid,act,msg){const el=onCourtElsewhere(role,pid);if(el)return toast(`${pnn(pid)} is already on court as ${RLAB[el]||'libero'}. Sub her out there first.`);
+function guarded(role,pid,act,msg){const el=onCourtElsewhere(role,pid);if(el)return toast(`${pnn(pid)} is already on court as ${RLAB[el]||'libero'}. Sub out there first.`);
  const {iss,warn}=subIssues(role,pid);
  const go=(viol)=>{const m=M(),g=S.game,outP=occ()[role];push();act();prune();
   if(viol)(m.viol=m.viol||[]).push({t:Date.now(),s:m.set,r:g.rot,sv:g.serve?1:0,us:g.us,them:g.them,i:pid,o:outP,k:role,why:iss});
@@ -912,16 +925,16 @@ function gridBox(k){const i=SPOT.indexOf(k),p=P(S.roles[k]),dr=k==='OH2'?dsRule(
 function libBox(k){const p=P(S.roles[k]),sv=k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'),i=SPOT.indexOf(sv);
  return`<button class="gbox glib${S.ui?.box===k?' gsel':''}" data-box="${k}"><span class="grn">Libero ${k==='L'?1:2}</span><span class="gnum gl">${p?esc(p.num)+' '+esc(p.name):'—'}</span><span class="gpos">${p?(i>=0?`serves for ${ROMAN[i]}${P(S.roles[sv])?' (#'+esc(P(S.roles[sv]).num)+')':''}`:'does not serve'):'Tap to pick'}</span>${boxSubs(k).map(r=>`<span class="gsub${P(r.inp)?'':' unp'}">⇄ ${P(r.inp)?'#'+esc(P(r.inp).num)+' '+esc(P(r.inp).name):'Pick a player'}</span>`).join('')}</button>`}
 function sheetGrid(){return`<div class="gnet">NET</div><div class="ggrid">${['S2','M1','OH1'].map(gridBox).join('')}</div><div class="gatk"></div><div class="ggrid">${['OH2','M2','S1'].map(gridBox).join('')}</div>
- <div class="glibs">${libBox('L')}${libBox('L2')}</div><p class="hint">Roman numerals are the serving order. Tap a box to pick the player and her sub.</p>`}
+ <div class="glibs">${libBox('L')}${libBox('L2')}</div><p class="hint">Roman numerals are the serving order. Tap a box to pick the player and the subs.</p>`}
 function boxPanel(k,lk){const def=ROLES.find(x=>x[0]===k),i=SPOT.indexOf(k),lib=LIB.has(k);
- const midNote=MIDR.has(k)?`<p class="hint">In the back row the libero plays for her. ${libServes(k)?'The libero also serves for her, so a "to serve for her" sub never comes in.':`A "to serve for her" sub comes in only to serve (R${i+1}), then the libero takes the back row. To give someone minutes here, use <b>always</b>.`}</p>`:'';
+ const midNote=MIDR.has(k)?`<p class="hint">In the back row the libero plays this spot. ${libServes(k)?'The libero also serves for this spot.':`<b>Serves for ${esc(P(S.roles[k])?.name||'the starter')}</b>: the sub comes in only to serve (R${i+1}), then the libero takes the back row.`} <b>Front row only</b>: the sub plays R${[1,2,3,4,5,6].filter(r=>rowOf(k,r)==='front').join(', R')}, and you pick who serves. <b>Rest of set</b>: one sub, the libero still plays the back row.</p>`:'';
  const subRows=boxAll(k).map(r=>`<div class="subrow bsub${r._off?' boff':''}" data-id="${r.id}">
    <label>Sub<select data-f="inp" aria-label="Player coming in">${r.inp?'':'<option value="" selected>— pick a player —</option>'}${lib?optsPref(r.inp,false,null,p=>p.lib,'Liberos'):optsSub(r.inp,k,p=>p.ds,'DS players')}</select></label>
-   ${lib?'':`<label>She plays<select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([w,v])=>`<option value="${w}" ${w===r.when?'selected':''}>${MIDR.has(k)&&w==='back'?'to serve for her':v}</option>`).join('')}</select></label>`}
-   ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter here, so this sub does nothing.</p>':''}
+   ${lib?'':`<label>Plays<select data-f="when" aria-label="When">${whenOpts(k).map(([w,v,no])=>`<option value="${w}" ${w===whenVal(r)?'selected':''} ${no&&w!==whenVal(r)?'disabled':''}>${esc(v)}${no?' — '+no:''}</option>`).join('')}</select></label>`}
+   ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">Already the starter here, so this sub does nothing.</p>':''}
    ${r.inp&&r.inp!==S.roles[k]&&SPOT.some(x=>x!==k&&S.roles[x]===r.inp)?`<p class="warn" style="grid-column:1/-1;margin:0">${esc(pnn(r.inp))} starts in another spot. Under USAV a player plays one spot per set, so pick someone else.</p>`:''}
-   ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">A DS for an outside goes in only when that outside is in the back row. Pick back row.</p>':''}
-   ${r.when==='back'&&!lib&&!MIDR.has(k)?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> Let ${esc(pnn(S.roles[r.out]))} serve first, then ${esc(pnn(r.inp))} comes in</label>`:''}
+   ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">This sub is ticked DS, so the sub should only play back row. Pick back row, or untick DS on the roster.</p>':''}
+   ${r.when==='back'&&!lib&&!isSO(r)?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> Let ${esc(pnn(S.roles[r.out]))} serve first, then ${esc(pnn(r.inp))} comes in</label>`:''}
    <div class="subact"><label class="ck"><input type="checkbox" data-f="act" ${r._off?'':'checked'}> Active</label><label class="ck"><input type="checkbox" data-f="on" ${r.st?'checked':''} ${r._off?'disabled':''}> On court (starts)</label><button class="x" data-delsub="${r.id}" aria-label="Remove sub">× Remove</button></div></div>`).join('');
  const lsel=lib?`<label>Serves for<select id="${k==='L'?'optLsrv':'optLsrv2'}">${[...SPOT.map((s,j)=>[s,`${ROMAN[j]} · ${P(S.roles[s])?'#'+P(S.roles[s]).num+' '+P(S.roles[s]).name:'(empty)'}`]),['none','Nobody']].map(([v,n])=>`<option value="${v}" ${v===(k==='L'?(S.lsrv||'M1'):(S.lsrv2||'none'))?'selected':''}>${n}</option>`).join('')}</select></label>`:'';
  return`<div class="bpan" role="dialog" aria-label="${esc(def[1])}"><div class="bpbox"><div class="dhead"><b>${lib?def[1]:ROMAN[i]+' · '+esc(def[1].replace(/^\d · /,''))}</b><button class="x" data-boxclose="1" aria-label="Close">×</button></div>
@@ -1026,7 +1039,7 @@ function renderSetup(){
    <select data-f="inp" aria-label="Player coming in">${r.inp?'':'<option value="" selected>— pick a player —</option>'}${SPOT.includes(r.out)?optsSub(r.inp,r.out,p=>p.ds,'DS players'):opts(r.inp)}</select>
    <select data-f="out" aria-label="Replaces role">${ROLES.map(([k])=>`<option value="${k}" ${k===r.out?'selected':''}>for ${esc(pnn(S.roles[k]))} (${k})</option>`).join('')}</select>
    <select data-f="when" aria-label="When">${Object.entries(SUBWHEN).map(([k,v])=>`<option value="${k}" ${k===r.when?'selected':''}>${v}</option>`).join('')}</select>
-   ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">She is already the starter in this spot, so this sub does nothing. Change it or remove it.</p>':''}
+   ${r.inp&&r.inp===S.roles[r.out]?'<p class="warn" style="grid-column:1/-1;margin:0">Already the starter in this spot, so this sub does nothing. Change it or remove it.</p>':''}
    ${dsOH(r)&&r.when==='front'?'<p class="warn" style="grid-column:1/-1;margin:0">A sub for an outside hitter (DS) goes in only when that outside is in the back row. Set this to when back row.</p>':''}
    ${r.when==='back'?`<label class="sfk"><input type="checkbox" data-f="sf" ${r.sf?'checked':''}> Let ${esc(pnn(S.roles[r.out]))} serve first, then ${esc(pnn(r.inp))} comes in</label>`:''}
    <div class="subact"><label><input type="checkbox" data-f="on" ${r.on?'checked':''}> On</label>
@@ -1048,14 +1061,14 @@ function renderSetup(){
   <p class="hint">Check your event's rules: the limit can differ by tournament.</p></div>
  <div class="card"><h2>Backup and restore</h2><p>Your roster, lineup and every match live only on this device. Save a backup now and then (AirDrop it, email it, or keep it in Files). Restore loads a backup, for example on a new phone or for another coach.</p>
   <div class="opts"><button class="btn big" id="bkSave">Save a backup</button><label class="btn filebtn">Restore from a backup<input type="file" id="bkLoad" accept=".json,application/json"></label></div></div>
- <p class="ver">App version 0.39</p>`;
+ <p class="ver">App version 0.40</p>`;
  $('optShow').value=S.show;foldCards()}
 $('setupWrap').addEventListener('change',e=>{const t=e.target;if(t.id==='plRenIn')return;
  if(t.dataset.role){const k=t.dataset.role,v=t.value;for(const r in S.roles)if(r!==k&&v&&S.roles[r]===v){S.roles[r]='';const lab=(ROLES.find(x=>x[0]===r)||[])[1]||r;setTimeout(()=>toast(`${pname(v)} moved here, so ${lab} is now empty.`),50)}S.roles[k]=v;setTimeout(()=>{save();renderSetup()},0);return}
  else if(t.dataset.f==='act'&&t.closest('.subrow')){const id=t.closest('.subrow').dataset.id;S.parked=S.parked||[];
   if(t.checked){const r=S.parked.find(x=>x.id===id);if(r){S.parked=S.parked.filter(x=>x!==r);S.subs.push(r)}}
-  else{const r=S.subs.find(x=>x.id===id);if(r){if(r.on){const g=S.game;if(g.us||g.them)toast('She was on court; the starter is back in her spot.');}r.on=false;delete r.ret;delete r.skip;S.subs=S.subs.filter(x=>x!==r);S.parked.push(r)}}}
- else if(t.closest('.subrow')){const r=S.subs.find(x=>x.id===t.closest('.subrow').dataset.id)||(S.parked||[]).find(x=>x.id===t.closest('.subrow').dataset.id);const f=t.dataset.f;r[f]=f==='on'||f==='sf'?t.checked:t.value;if(f==='on'&&t.closest('.bsub')){if(t.checked)r.st=true;else delete r.st}if(f==='sf'&&!r.sf)delete r.sf;if(f==='out'||f==='inp')r.when=['S1','S2'].includes(r.out)||P(S.roles[r.out])?.ds?'front':'back';if(f==='when'&&dsOH(r)&&r.when==='front')toast('A DS subbing for an outside should be back row only')}
+  else{const r=S.subs.find(x=>x.id===id);if(r){if(r.on){const g=S.game;if(g.us||g.them)toast('That sub was on court; the starter is back in the spot.');}r.on=false;delete r.ret;delete r.skip;S.subs=S.subs.filter(x=>x!==r);S.parked.push(r)}}}
+ else if(t.closest('.subrow')){const r=S.subs.find(x=>x.id===t.closest('.subrow').dataset.id)||(S.parked||[]).find(x=>x.id===t.closest('.subrow').dataset.id);const f=t.dataset.f;r[f]=f==='on'||f==='sf'?t.checked:t.value;if(f==='when'){if(t.value==='serve'){r.when='back';if(!MIDR.has(r.out))r.so=true;delete r.sf}else delete r.so}if(f==='on'&&t.closest('.bsub')){if(t.checked)r.st=true;else delete r.st}if(f==='sf'&&!r.sf)delete r.sf;if(f==='out'||f==='inp')r.when=['S1','S2'].includes(r.out)||P(S.roles[r.out])?.ds?'front':'back';if(f==='when'&&dsOH(r)&&r.when==='front')toast('A DS subbing for an outside should be back row only')}
  else if(t.id==='ds5on'){if(t.checked){if(!dsRule())S.subs.push({id:'ds5',out:'OH2',inp:'',when:'front',on:false,auto:true,sf:true});const ds=P(S.roles.OH2);if(ds&&!ds.ds){ds.ds=true;ds.dsAuto=true}}else{S.subs=S.subs.filter(r=>r.id!=='ds5');S.roster.forEach(p=>{if(p.dsAuto){p.ds=false;delete p.dsAuto}})}
   const g=S.game;if(!g.us&&!g.them&&!curSet().win)syncDs(g.rot)}
  else if(t.id==='ds5sf'){const r=dsRule();r.sf=t.checked;const g=S.game;if(!g.us&&!g.them&&!curSet().win)syncDs(g.rot)}
